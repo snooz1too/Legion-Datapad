@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legion Datapad // Star Wars: Legion Efficiency</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            imperial: {
+              bg: '#080c12',
+              surface: '#0f1622',
+              card: '#162030',
+              border: '#24354d',
+              crimson: '#e11d48',
+              amber: '#f59e0b',
+              holo: '#38bdf8',
+              text: '#f1f5f9',
+              muted: '#94a3b8',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0c0f14; }
+    ::-webkit-scrollbar-thumb { background: #2a3345; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type='number'] { -moz-appearance: textfield; }
+    .holonet-grid {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .holo-frame {
+      box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.14), 0 16px 36px -18px rgba(2, 6, 23, 0.9);
+    }
+    .efficiency-table { table-layout: fixed; width: 100%; min-width: 900px; }
+    .efficiency-table th, .efficiency-table td { vertical-align: middle; }
+    .lb-name { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.25; }
+    @media (max-width: 480px) {
+      .lb-row { flex-wrap: wrap; gap: 8px; }
+      .lb-score { margin-left: auto; }
+    }
+  </style>
+</head>
+<body class="bg-imperial-bg holonet-grid text-imperial-text font-sans antialiased min-h-screen pb-14 selection:bg-imperial-crimson selection:text-white">
+  <!-- Lightweight Star Wars Tactical Header -->
+  <header class="sticky top-0 z-30 bg-imperial-surface/90 backdrop-blur border-b border-imperial-holo/20">
+    <div class="max-w-6xl mx-auto px-4 h-12 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-imperial-crimson shadow-[0_0_8px_rgba(225,29,72,0.85)] shrink-0"></span>
+        <div class="flex items-baseline gap-2 min-w-0 truncate">
+          <span class="text-xs sm:text-sm font-extrabold tracking-[0.18em] uppercase text-white truncate">LEGION DATAPAD</span>
+          <span class="text-imperial-holo/60 font-mono text-xs">//</span>
+          <span class="text-[11px] font-medium text-imperial-holo/90 truncate">SW: Legion Efficiency</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0 text-[10px] font-mono uppercase tracking-widest text-imperial-muted">
+        <span class="w-1.5 h-1.5 rounded-full bg-imperial-holo/80"></span>
+        <span>MOD·V2</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+      <div class="px-4 py-2.5 rounded-xl bg-imperial-card border border-imperial-border shadow-2xl text-sm font-medium text-white flex items-center gap-2">
+        <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toastMsg">Saved!</span>
+      </div>
+    </div>
+
+    <!-- Blank Slate Reset Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+      <div class="w-full max-w-sm rounded-2xl bg-imperial-surface border border-imperial-border p-5 shadow-2xl space-y-4">
+        <div>
+          <h3 class="text-base font-bold text-white">Reset to Blank Slate?</h3>
+          <p class="text-xs text-imperial-muted mt-1">Clears all Base Units, Modular Loadouts, and Composed Profiles from local storage so you can start fresh.</p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" data-action="cancel-reset" class="px-4 py-2 rounded-xl text-xs font-semibold bg-imperial-card hover:bg-slate-700 border border-imperial-border text-imperial-text transition">Cancel</button>
+          <button type="button" data-action="confirm-reset" class="px-4 py-2 rounded-xl text-xs font-semibold bg-imperial-crimson hover:bg-rose-500 text-white transition">Clear Blank Slate</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Retroactive Edit Modal -->
+    <div id="editEntityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+      <div class="w-full max-w-lg rounded-2xl bg-imperial-surface border border-imperial-border p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div>
+          <div id="editEntityBadge" class="text-[10px] font-bold uppercase tracking-wider text-imperial-amber">Edit Entity</div>
+          <h3 id="editEntityTitle" class="text-base font-bold text-white mt-0.5">Edit Details</h3>
+          <p class="text-xs text-imperial-muted mt-1">Changes recalculate composed profiles and leaderboards immediately.</p>
+        </div>
+
+        <div class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div id="editNameCol" class="sm:col-span-12">
+              <label for="editEntityNameInput" class="block text-xs font-semibold text-imperial-muted mb-1">Name</label>
+              <input id="editEntityNameInput" type="text" maxlength="120" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3.5 py-2 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-imperial-crimson/70" />
+            </div>
+            <div id="editEntityCategoryWrap" class="hidden sm:col-span-5">
+              <label for="editEntityCategorySelect" class="block text-xs font-semibold text-imperial-muted mb-1">Category</label>
+              <select id="editEntityCategorySelect" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-xs font-semibold text-white">
+                <option value="Squad Upgrade">Squad Upgrade</option>
+                <option value="Heavy Weapon">Heavy Weapon</option>
+                <option value="Personnel">Personnel</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="editLoadoutUnitsWrap" class="hidden rounded-xl bg-imperial-card/70 border border-imperial-border p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-emerald-300">Linked Base Units</span>
+              <span class="text-[10px] text-imperial-muted">Uncheck all = All Units</span>
+            </div>
+            <div id="editLoadoutUnitsChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+          </div>
+
+          <div id="editStatsFields" class="hidden rounded-xl bg-imperial-card/70 border border-imperial-border p-3 space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label id="editPointsLabel" for="editEntityPoints" class="block text-[11px] font-semibold text-imperial-muted mb-1">Points</label>
+                <input id="editEntityPoints" type="number" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+              </div>
+              <div>
+                <label id="editWoundsLabel" for="editEntityWounds" class="block text-[11px] font-semibold text-imperial-muted mb-1">Wounds</label>
+                <input id="editEntityWounds" type="number" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+              </div>
+            </div>
+
+            <!-- Dice controls with explicit labels, colored dots, and -/+ steppers -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="rounded-lg bg-rose-950/30 border border-rose-500/40 p-2 space-y-1.5">
+                <label for="editEntityRed" class="flex items-center gap-1.5 text-[11px] font-extrabold text-rose-200">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
+                  <span id="editRedLabel">Red Atk Δ</span>
+                </label>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-step-target="editEntityRed" data-step="-1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">−</button>
+                  <input id="editEntityRed" type="number" step="1" class="w-full min-w-0 text-center rounded-md bg-imperial-surface border border-rose-500/40 px-1.5 py-1 text-sm font-mono font-bold text-white" />
+                  <button type="button" data-step-target="editEntityRed" data-step="1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">+</button>
+                </div>
+              </div>
+              <div class="rounded-lg bg-slate-900/70 border border-slate-500/40 p-2 space-y-1.5">
+                <label for="editEntityBlack" class="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-200">
+                  <span class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+                  <span id="editBlackLabel">Black Atk Δ</span>
+                </label>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-step-target="editEntityBlack" data-step="-1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">−</button>
+                  <input id="editEntityBlack" type="number" step="1" class="w-full min-w-0 text-center rounded-md bg-imperial-surface border border-slate-500/40 px-1.5 py-1 text-sm font-mono font-bold text-white" />
+                  <button type="button" data-step-target="editEntityBlack" data-step="1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">+</button>
+                </div>
+              </div>
+              <div class="rounded-lg bg-sky-950/30 border border-sky-200/40 p-2 space-y-1.5">
+                <label for="editEntityWhite" class="flex items-center gap-1.5 text-[11px] font-extrabold text-sky-100">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-100 shrink-0"></span>
+                  <span id="editWhiteLabel">White Atk Δ</span>
+                </label>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-step-target="editEntityWhite" data-step="-1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">−</button>
+                  <input id="editEntityWhite" type="number" step="1" class="w-full min-w-0 text-center rounded-md bg-imperial-surface border border-sky-200/40 px-1.5 py-1 text-sm font-mono font-bold text-white" />
+                  <button type="button" data-step-target="editEntityWhite" data-step="1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="editLoadoutDicePreview" class="hidden rounded-lg bg-imperial-surface/90 border border-imperial-holo/30 px-3 py-1.5 text-[11px] font-mono font-bold text-imperial-holo">
+              Adds: +0R · +0B · +0W
+            </div>
+
+            <div id="editUnitRerollsWrap" class="hidden">
+              <label for="editEntityRerollsPerAim" class="block text-[11px] font-semibold text-imperial-amber mb-1">Rerolls per Aim (Special Rules)</label>
+              <input id="editEntityRerollsPerAim" type="number" min="0" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+            </div>
+            <div id="editLoadoutOverrideToggleWrap" class="hidden pt-1 border-t border-imperial-border/70">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-sky-300 cursor-pointer select-none">
+                <input id="editLoadoutOverrideToggle" type="checkbox" class="accent-sky-400 w-4 h-4 rounded" />
+                <span>Override defensive save &amp; surges</span>
+              </label>
+            </div>
+            <div id="editDefenseSurgeFields" class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="editEntityDefDie" class="block text-[11px] text-imperial-muted mb-1">Save Type</label>
+                <select id="editEntityDefDie" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-2 py-1.5 text-xs font-semibold text-white"></select>
+              </div>
+              <div>
+                <label for="editEntityDefSurge" class="block text-[11px] text-imperial-muted mb-1">Def Surge</label>
+                <select id="editEntityDefSurge" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-2 py-1.5 text-xs font-semibold text-white"></select>
+              </div>
+              <div>
+                <label for="editEntityAtkSurge" class="block text-[11px] text-imperial-muted mb-1">Atk Surge</label>
+                <select id="editEntityAtkSurge" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-2 py-1.5 text-xs font-semibold text-white"></select>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="editEntityTagsInput" class="block text-xs font-semibold text-imperial-muted mb-1">Tags (comma-separated)</label>
+            <input id="editEntityTagsInput" type="text" maxlength="220" placeholder="e.g. Corps, Heavy, Anti-Armor" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3.5 py-2 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-imperial-crimson/70" />
+            <div id="modalQuickTagChips" class="flex flex-wrap gap-1.5 mt-2"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" data-action="close-edit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-imperial-card hover:bg-slate-700 border border-imperial-border text-imperial-text transition">Cancel</button>
+          <button type="button" data-action="save-edit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-imperial-crimson hover:bg-rose-500 text-white transition">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <input id="importCsvInput" type="file" accept=".csv,text/csv" class="hidden" />
+
+    <!-- 1. COMMAND HUB HOME (#tabHome): 4 buttons (Multi-Unit Compare locked as COMING SOON) -->
+    <section id="tabHome" class="max-w-xl mx-auto pt-4 space-y-4" aria-label="Command Hub Navigation">
+      <div class="text-center pb-1">
+        <p class="text-[10px] font-bold uppercase tracking-[0.28em] text-imperial-holo/80">Command Hub · Blank Slate</p>
+      </div>
+      <button type="button" data-open-tab="calculator" class="w-full py-5 px-6 rounded-2xl bg-imperial-surface/95 holo-frame hover:bg-imperial-card active:scale-[0.99] border border-imperial-border hover:border-imperial-amber/70 text-white font-extrabold text-lg transition flex items-center justify-between">
+        <span class="flex flex-col items-start text-left">
+          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-imperial-amber/85">01 · Tactical</span>
+          <span>Calculator &amp; Builder</span>
+        </span>
+        <span class="text-imperial-amber text-xl">→</span>
+      </button>
+      <button type="button" data-open-tab="units" class="w-full py-5 px-6 rounded-2xl bg-imperial-surface/95 holo-frame hover:bg-imperial-card active:scale-[0.99] border border-imperial-border hover:border-emerald-400/70 text-white font-extrabold text-lg transition flex items-center justify-between">
+        <span class="flex flex-col items-start text-left">
+          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-400/85">02 · Armory</span>
+          <span>Units &amp; Loadouts</span>
+        </span>
+        <span class="text-emerald-400 text-xl">→</span>
+      </button>
+      <button type="button" disabled aria-disabled="true" tabindex="-1" class="w-full py-5 px-6 rounded-2xl bg-slate-900/75 border border-slate-800 text-slate-500 font-extrabold text-lg opacity-55 grayscale cursor-not-allowed pointer-events-none select-none flex items-center justify-between">
+        <span class="flex flex-col items-start text-left">
+          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">03 · Holonet</span>
+          <span class="flex items-center gap-2.5 flex-wrap">
+            <span>Multi-Unit Compare</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-400">COMING SOON</span>
+          </span>
+        </span>
+        <span class="text-slate-600 text-xs font-mono uppercase tracking-widest">LOCKED</span>
+      </button>
+      <button type="button" data-open-tab="leaderboards" class="w-full py-5 px-6 rounded-2xl bg-imperial-surface/95 holo-frame hover:bg-imperial-card active:scale-[0.99] border border-imperial-border hover:border-imperial-crimson/70 text-white font-extrabold text-lg transition flex items-center justify-between">
+        <span class="flex flex-col items-start text-left">
+          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-imperial-crimson/90">04 · Rankings</span>
+          <span>Leaderboards</span>
+        </span>
+        <span class="text-imperial-crimson text-xl">→</span>
+      </button>
+    </section>
+
+    <!-- 2. CALCULATOR & BUILDER (#tabCalculator) -->
+    <section id="tabCalculator" class="hidden space-y-6">
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" data-home class="px-4 py-2.5 rounded-xl bg-imperial-surface hover:bg-imperial-card border border-imperial-holo/30 text-sm font-bold text-imperial-holo transition whitespace-nowrap shrink-0">← Home</button>
+        <h2 class="text-base sm:text-lg font-extrabold tracking-wide uppercase text-white">Calculator &amp; Builder</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 rounded-2xl bg-imperial-surface/95 holo-frame border border-imperial-border p-5 space-y-5">
+          <div>
+            <h3 class="text-base font-bold text-white">Compose Loadout</h3>
+            <p class="text-xs text-imperial-muted">Combine a Base Unit with linked modular Loadouts.</p>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="builderBaseUnitSelect" class="block text-xs font-semibold text-imperial-muted mb-1">Base Unit</label>
+              <select id="builderBaseUnitSelect" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3.5 py-2.5 text-sm font-semibold text-white"></select>
+              <div id="builderEmptyUnitNotice" class="hidden mt-2 rounded-xl bg-amber-950/35 border border-amber-500/40 p-3 text-xs text-amber-200 flex items-center justify-between gap-2">
+                <span>No Base Units yet. Add one in Units &amp; Loadouts to compose profiles.</span>
+                <button type="button" data-open-tab="units" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px] shrink-0">Go to Armory</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-imperial-muted">Modular Loadouts</span>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-imperial-muted cursor-pointer select-none">
+                <input id="builderShowAllLoadouts" type="checkbox" class="accent-sky-400 rounded" />
+                <span>Show all loadouts</span>
+              </label>
+            </div>
+            <div id="builderLoadoutsChecklist" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+
+            <div>
+              <label for="builderProfileName" class="block text-xs font-semibold text-imperial-muted mb-1">Profile Name (optional)</label>
+              <input id="builderProfileName" type="text" maxlength="100" placeholder="Auto-generated if blank" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3.5 py-2 text-sm text-white" />
+            </div>
+
+            <div>
+              <label for="builderProfileTags" class="block text-xs font-semibold text-imperial-muted mb-1">Tags (comma-separated)</label>
+              <input id="builderProfileTags" type="text" maxlength="180" placeholder="e.g. Gunline, Objective" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3.5 py-2 text-sm text-white" />
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" data-action="save-composed" class="flex-1 py-2.5 px-4 rounded-xl bg-imperial-crimson hover:bg-rose-500 text-white text-sm font-bold transition">Save Profile</button>
+              <button type="button" data-action="clear-builder" class="py-2.5 px-3.5 rounded-xl bg-imperial-card hover:bg-slate-700 border border-imperial-border text-xs font-semibold text-imperial-muted transition">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="rounded-2xl bg-imperial-surface/95 holo-frame border border-imperial-border p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div id="previewTitle" class="text-lg font-extrabold text-white">Blank Slate</div>
+                <div id="previewSubtitle" class="text-xs text-imperial-muted">0 pts · 0 Wounds · 0 rerolls/aim</div>
+              </div>
+              <div id="previewBadges" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-xl bg-imperial-card/80 border border-sky-500/30 p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Defensive</span>
+                  <span id="previewSaveLabel" class="text-xs font-mono text-sky-200">—</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div>
+                    <div class="text-[10px] text-imperial-muted uppercase">W_eff</div>
+                    <div id="previewWeff" class="text-base font-extrabold text-white">0.00</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-imperial-muted uppercase">Def.Idx</div>
+                    <div id="previewDefIdx" class="text-base font-extrabold text-sky-400">0.00</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-imperial-muted uppercase">Pts/W</div>
+                    <div id="previewPtsWeff" class="text-base font-extrabold text-white">0.00</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-imperial-card/80 border border-rose-500/30 p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Offensive (0 Aim)</span>
+                  <span id="previewDiceLabel" class="text-xs font-mono text-rose-200">0R 0B 0W</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div>
+                    <div class="text-[10px] text-imperial-muted uppercase">H+C</div>
+                    <div id="previewHC" class="text-base font-extrabold text-white">0.00</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-imperial-muted uppercase">Off.Idx</div>
+                    <div id="previewOffIdx" class="text-base font-extrabold text-rose-400">0.00</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-imperial-muted uppercase">Pts/H+C</div>
+                    <div id="previewPtsHC" class="text-base font-extrabold text-white">0.00</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-imperial-surface/95 holo-frame border border-imperial-border p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Saved Composed Profiles</h3>
+                <span id="profileCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-imperial-amber/20 text-imperial-amber border border-imperial-amber/30">0</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" data-action="import-csv" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-imperial-card hover:bg-slate-700 border border-imperial-border text-white transition">Import CSV</button>
+                <button type="button" data-action="export-csv" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-imperial-card hover:bg-slate-700 border border-imperial-border text-white transition">Export CSV</button>
+                <button type="button" data-action="open-reset" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-imperial-card hover:bg-rose-950/60 border border-imperial-border text-rose-300 transition">Clear Blank Slate</button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-imperial-border">
+              <table class="efficiency-table text-left text-xs">
+                <thead class="bg-imperial-card text-imperial-muted uppercase text-[10px] tracking-wider">
+                  <tr>
+                    <th class="px-3 py-2.5 w-[28%]">Profile</th>
+                    <th class="px-2 py-2.5 w-[9%] text-right">Pts</th>
+                    <th class="px-2 py-2.5 w-[11%] text-right">W_eff</th>
+                    <th class="px-2 py-2.5 w-[12%] text-right">Def.Idx</th>
+                    <th class="px-2 py-2.5 w-[11%] text-right">H+C</th>
+                    <th class="px-2 py-2.5 w-[12%] text-right">Off.Idx</th>
+                    <th class="px-3 py-2.5 w-[17%] text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="profilesTableBody" class="divide-y divide-imperial-border/60"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. UNITS & LOADOUTS (#tabUnits) -->
+    <section id="tabUnits" class="hidden space-y-6">
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" data-home class="px-4 py-2.5 rounded-xl bg-imperial-surface hover:bg-imperial-card border border-imperial-holo/30 text-sm font-bold text-imperial-holo transition whitespace-nowrap shrink-0">← Home</button>
+        <h2 class="text-base sm:text-lg font-extrabold tracking-wide uppercase text-white">Units &amp; Loadouts</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <!-- Base Units -->
+        <div class="rounded-2xl bg-imperial-surface/95 holo-frame border border-imperial-border p-5 space-y-4">
+          <h3 class="text-base font-bold text-white">Base Units</h3>
+          <div class="space-y-2.5">
+            <input id="newUnitName" type="text" placeholder="Unit name" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label for="newUnitPoints" class="block text-[10px] font-bold uppercase tracking-wider text-imperial-amber mb-1">Points</label>
+                <input id="newUnitPoints" type="number" placeholder="Points" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label for="newUnitWounds" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1">Wounds</label>
+                <input id="newUnitWounds" type="number" placeholder="Wounds" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
+              </div>
+              <div class="col-span-2 sm:col-span-1">
+                <label for="newUnitRerolls" class="block text-[10px] font-bold uppercase tracking-wider text-imperial-holo mb-1">Rerolls / Aim</label>
+                <input id="newUnitRerolls" type="number" min="0" value="2" placeholder="Rerolls/Aim" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
+              </div>
+            </div>
+
+            <!-- Unmistakable Base Unit Attack Dice Pool Cards -->
+            <div class="rounded-xl bg-imperial-card/65 border border-imperial-border/80 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-imperial-muted">Attack Dice Pool</span>
+                <span id="newUnitDicePreview" class="px-2 py-0.5 rounded-md bg-imperial-surface border border-imperial-holo/35 text-[11px] font-mono font-extrabold text-imperial-holo whitespace-nowrap shrink-0">Pool: 0R · 0B · 0W</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="rounded-lg bg-rose-950/35 border border-rose-500/45 p-2.5 space-y-1.5">
+                  <label for="newUnitRed" class="flex items-center gap-1.5 text-[11px] font-extrabold text-rose-200">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.85)] shrink-0"></span>
+                    <span>Red Atk</span>
+                  </label>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-step-target="newUnitRed" data-step="-1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">−</button>
+                    <input id="newUnitRed" type="number" min="0" value="0" class="w-full min-w-0 text-center rounded-md bg-imperial-surface border border-rose-500/40 px-1.5 py-1 text-sm font-mono font-bold text-white" />
+                    <button type="button" data-step-target="newUnitRed" data-step="1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">+</button>
+                  </div>
+                </div>
+                <div class="rounded-lg bg-slate-900/75 border border-slate-500/45 p-2.5 space-y-1.5">
+                  <label for="newUnitBlack" class="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-200">
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+                    <span>Black Atk</span>
+                  </label>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-step-target="newUnitBlack" data-step="-1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">−</button>
+                    <input id="newUnitBlack" type="number" min="0" value="0" class="w-full min-w-0 text-center rounded-md bg-imperial-surface border border-slate-500/40 px-1.5 py-1 text-sm font-mono font-bold text-white" />
+                    <button type="button" data-step-target="newUnitBlack" data-step="1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">+</button>
+                  </div>
+                </div>
+                <div class="rounded-lg bg-sky-950/30 border border-sky-200/40 p-2.5 space-y-1.5">
+                  <label for="newUnitWhite" class="flex items-center gap-1.5 text-[11px] font-extrabold text-sky-100">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-100 shrink-0"></span>
+                    <span>White Atk</span>
+                  </label>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-step-target="newUnitWhite" data-step="-1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">−</button>
+                    <input id="newUnitWhite" type="number" min="0" value="0" class="w-full min-w-0 text-center rounded-md bg-imperial-surface border border-sky-200/40 px-1.5 py-1 text-sm font-mono font-bold text-white" />
+                    <button type="button" data-step-target="newUnitWhite" data-step="1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <select id="newUnitDefDie" class="rounded-xl bg-imperial-card border border-imperial-border px-2.5 py-2 text-xs font-semibold text-white">
+                <option value="white">White Save</option>
+                <option value="red">Red Save</option>
+              </select>
+              <select id="newUnitDefSurge" class="rounded-xl bg-imperial-card border border-imperial-border px-2.5 py-2 text-xs font-semibold text-white">
+                <option value="none">No Def Surge</option>
+                <option value="surge">Def Surge→Save</option>
+              </select>
+              <select id="newUnitAtkSurge" class="rounded-xl bg-imperial-card border border-imperial-border px-2.5 py-2 text-xs font-semibold text-white">
+                <option value="none">No Atk Surge</option>
+                <option value="surge">Atk Surge→Hit</option>
+                <option value="crit">Atk Surge→Crit</option>
+              </select>
+            </div>
+            <input id="newUnitTags" type="text" placeholder="Tags (comma-separated)" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
+          </div>
+          <button type="button" data-action="add-unit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition">Add Base Unit</button>
+          <div id="baseUnitsList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Modular Loadouts -->
+        <div class="rounded-2xl bg-imperial-surface/95 holo-frame border border-imperial-border p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-white">Modular Loadouts</h3>
+            <select id="loadoutUnitFilter" class="rounded-xl bg-imperial-card border border-imperial-border px-3 py-1.5 text-xs font-semibold text-white">
+              <option value="all">All Base Units</option>
+            </select>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input id="newLoadoutName" type="text" placeholder="Loadout name" class="sm:col-span-2 rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
+              <select id="newLoadoutCategory" class="rounded-xl bg-imperial-card border border-imperial-border px-2.5 py-2 text-xs font-semibold text-white">
+                <option value="Squad Upgrade">Squad Upgrade</option>
+                <option value="Heavy Weapon">Heavy Weapon</option>
+                <option value="Personnel">Personnel</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label for="newLoadoutPoints" class="block text-[10px] font-bold uppercase tracking-wider text-imperial-amber mb-1">Δ Points</label>
+                <input id="newLoadoutPoints" type="number" placeholder="Δ Points" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label for="newLoadoutWounds" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1">Δ Wounds</label>
+                <input id="newLoadoutWounds" type="number" placeholder="Δ Wounds" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
+              </div>
+              <div class="col-span-2 sm:col-span-1">
+                <label for="newLoadoutTags" class="block text-[10px] font-bold uppercase tracking-wider text-imperial-muted mb-1">Tags</label>
+                <input id="newLoadoutTags" type="text" placeholder="Tags" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
+              </div>
+            </div>
+
+            <!-- Unmistakable Attack Dice Delta Controls -->
+            <div class="rounded-xl bg-imperial-card/65 border border-imperial-border/80 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-imperial-muted">Attack Dice Deltas</span>
+                <span id="newLoadoutDicePreview" class="px-2 py-0.5 rounded-md bg-imperial-surface border border-imperial-holo/35 text-[11px] font-mono font-extrabold text-imperial-holo whitespace-nowrap shrink-0">Adds: +0R · +0B · +0W</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="rounded-lg bg-rose-950/35 border border-rose-500/45 p-2.5 space-y-1.5">
+                  <label for="newLoadoutRed" class="flex items-center gap-1.5 text-[11px] font-extrabold text-rose-200">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.85)] shrink-0"></span>
+                    <span>Red Atk Δ</span>
+                  </label>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-step-target="newLoadoutRed" data-step="-1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">−</button>
+                    <input id="newLoadoutRed" type="number" value="0" class="w-full min-w-0 text-center rounded-md bg-imperial-surface border border-rose-500/40 px-1.5 py-1 text-sm font-mono font-bold text-white" />
+                    <button type="button" data-step-target="newLoadoutRed" data-step="1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">+</button>
+                  </div>
+                </div>
+                <div class="rounded-lg bg-slate-900/75 border border-slate-500/45 p-2.5 space-y-1.5">
+                  <label for="newLoadoutBlack" class="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-200">
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+                    <span>Black Atk Δ</span>
+                  </label>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-step-target="newLoadoutBlack" data-step="-1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">−</button>
+                    <input id="newLoadoutBlack" type="number" value="0" class="w-full min-w-0 text-center rounded-md bg-imperial-surface border border-slate-500/40 px-1.5 py-1 text-sm font-mono font-bold text-white" />
+                    <button type="button" data-step-target="newLoadoutBlack" data-step="1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">+</button>
+                  </div>
+                </div>
+                <div class="rounded-lg bg-sky-950/30 border border-sky-200/40 p-2.5 space-y-1.5">
+                  <label for="newLoadoutWhite" class="flex items-center gap-1.5 text-[11px] font-extrabold text-sky-100">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-100 shrink-0"></span>
+                    <span>White Atk Δ</span>
+                  </label>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-step-target="newLoadoutWhite" data-step="-1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">−</button>
+                    <input id="newLoadoutWhite" type="number" value="0" class="w-full min-w-0 text-center rounded-md bg-imperial-surface border border-sky-200/40 px-1.5 py-1 text-sm font-mono font-bold text-white" />
+                    <button type="button" data-step-target="newLoadoutWhite" data-step="1" class="w-7 h-7 rounded-md bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-extrabold text-white shrink-0">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-imperial-card/70 border border-imperial-border p-3 space-y-2">
+            <div class="text-xs font-semibold text-emerald-300">Link to Base Units (empty = all units)</div>
+            <div id="newLoadoutUnitsChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-sky-300 cursor-pointer select-none">
+            <input id="newLoadoutOverrideToggle" type="checkbox" class="accent-sky-400 w-4 h-4 rounded" />
+            <span>Override defensive save &amp; surges</span>
+          </label>
+
+          <div id="newLoadoutOverrideFields" class="hidden grid-cols-3 gap-2">
+            <select id="newLoadoutDefDie" class="rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs text-white">
+              <option value="white">White Save</option>
+              <option value="red">Red Save</option>
+            </select>
+            <select id="newLoadoutDefSurge" class="rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs text-white">
+              <option value="none">No Def Surge</option>
+              <option value="surge">Def Surge→Save</option>
+            </select>
+            <select id="newLoadoutAtkSurge" class="rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs text-white">
+              <option value="none">No Atk Surge</option>
+              <option value="surge">Atk Surge→Hit</option>
+              <option value="crit">Atk Surge→Crit</option>
+            </select>
+          </div>
+
+          <button type="button" data-action="add-loadout" class="w-full py-2.5 rounded-xl bg-imperial-holo/90 hover:bg-sky-400 text-slate-950 text-sm font-extrabold transition">Add Loadout</button>
+          <div id="loadoutsList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LEADERBOARDS (#tabLeaderboards) -->
+    <section id="tabLeaderboards" class="hidden space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" data-home class="px-4 py-2.5 rounded-xl bg-imperial-surface hover:bg-imperial-card border border-imperial-holo/30 text-sm font-bold text-imperial-holo transition whitespace-nowrap shrink-0">← Home</button>
+        <h2 class="text-base sm:text-lg font-extrabold tracking-wide uppercase text-white">Leaderboards</h2>
+      </div>
+
+      <!-- Briefing & Index Math -->
+      <div class="rounded-2xl bg-imperial-surface/95 holo-frame border border-imperial-holo/25 p-4 sm:p-5 space-y-2">
+        <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-imperial-holo">Holonet Briefing &amp; Index Math</div>
+        <p class="text-xs sm:text-sm text-imperial-text/90 leading-relaxed">
+          Leaderboards normalize durability and firepower by points cost so you can compare cheap corps squads against upgraded heavy cores.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-xs text-imperial-muted">
+          <div class="rounded-xl bg-imperial-card/70 border border-sky-500/25 p-3">
+            <span class="font-bold text-sky-400">Defensive Index:</span>
+            <code class="text-white">W_eff = Wounds / saveChance</code>, <code class="text-white">Def.Idx = (W_eff / Pts) × 100</code>. Higher values mean more effective wounds per point.
+          </div>
+          <div class="rounded-xl bg-imperial-card/70 border border-rose-500/25 p-3">
+            <span class="font-bold text-rose-400">Offensive Index:</span>
+            <code class="text-white">Off.Idx = (H+C / Pts) × 100</code>. Aim rerolls are capped by <code class="text-white">aims × rerollsPerAim</code>, available expected misses, and dice pool size (diminishing returns).
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tabs + Aim Filter -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex rounded-xl bg-imperial-surface border border-imperial-border p-1">
+          <button type="button" data-lb-tab="offensive" id="lbTabOff" class="px-4 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-imperial-crimson text-white transition">Offensive Index</button>
+          <button type="button" data-lb-tab="defensive" id="lbTabDef" class="px-4 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider text-imperial-muted hover:text-white transition">Defensive Index</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap" id="aimFilterBar" aria-label="Aim Filter">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-imperial-muted mr-1">Aims:</span>
+          <button type="button" data-aim="0" class="aim-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border transition">0</button>
+          <button type="button" data-aim="1" class="aim-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border transition">1</button>
+          <button type="button" data-aim="2" class="aim-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border transition">2</button>
+          <button type="button" data-aim="3" class="aim-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border transition">3</button>
+          <button type="button" data-aim="4" class="aim-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border transition">4</button>
+        </div>
+      </div>
+
+      <div id="lbTagFilterBar" class="flex flex-wrap gap-1.5"></div>
+
+      <!-- Offensive Leaderboard -->
+      <div id="lbOffensivePanel" class="rounded-2xl bg-imperial-surface/95 holo-frame border border-rose-500/30 p-5 space-y-3 relative">
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <h3 class="text-base font-extrabold text-white leading-snug">Offensive Index Leaderboard</h3>
+              <button type="button" data-action="toggle-off-info" aria-label="Explain Offensive Index" class="w-6 h-6 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-extrabold flex items-center justify-center hover:bg-rose-500/30 transition shrink-0">?</button>
+            </div>
+          </div>
+          <div class="flex items-center">
+            <span class="px-2.5 py-1 rounded-lg bg-imperial-card border border-rose-500/30 text-xs font-mono font-bold text-rose-200 whitespace-nowrap shrink-0">H+C / Pts × 100</span>
+          </div>
+        </div>
+
+        <div id="offIndexPopover" class="hidden rounded-xl bg-imperial-card border border-rose-400/40 p-3.5 text-xs text-imperial-text space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-rose-300">How Offensive Index Works</span>
+            <button type="button" data-action="toggle-off-info" class="text-[11px] text-imperial-muted hover:text-white">Close</button>
+          </div>
+          <p class="text-imperial-muted leading-relaxed">
+            Calculates expected Hits+Crits (H+C) with exact Star Wars: Legion dice probabilities and surge conversions, then applies aim rerolls prioritized Red → Black → White. Rerolls cannot exceed remaining expected misses or pool size.
+          </p>
+        </div>
+
+        <div id="lbOffensiveList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Defensive Leaderboard -->
+      <div id="lbDefensivePanel" class="hidden rounded-2xl bg-imperial-surface/95 holo-frame border border-sky-500/30 p-5 space-y-3">
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-white leading-snug">Defensive Index Leaderboard</h3>
+          </div>
+          <div class="flex items-center">
+            <span class="px-2.5 py-1 rounded-lg bg-imperial-card border border-sky-500/30 text-xs font-mono font-bold text-sky-200 whitespace-nowrap shrink-0">W_eff / Pts × 100</span>
+          </div>
+        </div>
+        <div id="lbDefensiveList" class="space-y-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'sw_legion_modular_v2';
+      const DICE = {
+        atk: {
+          red: { hit: 6 / 8, crit: 1 / 8, surge: 1 / 8 },
+          black: { hit: 4 / 8, crit: 1 / 8, surge: 1 / 8 },
+          white: { hit: 2 / 8, crit: 1 / 8, surge: 1 / 8 },
+        },
+        def: {
+          red: { save: 3 / 6, surge: 1 / 6 },
+          white: { save: 1 / 6, surge: 1 / 6 },
+        },
+      };
+
+      const QUICK_TAGS = ['Corps', 'Heavy', 'Gunline', 'Objective', 'Elite', 'Anti-Armor'];
+
+      // Blank slate defaults: no pre-saved units, loadouts, or composed profiles
+      const DEFAULT_STATE = {
+        baseUnits: [],
+        loadouts: [],
+        composedProfiles: [],
+      };
+
+      let state = loadState();
+      let ui = {
+        activeTab: 'home',
+        selectedBaseUnitId: state.baseUnits[0]?.id || '',
+        selectedLoadoutIds: [],
+        showAllLoadouts: false,
+        loadoutUnitFilter: 'all',
+        lbSubTab: 'offensive',
+        lbAims: 0,
+        lbTag: 'ALL',
+        offInfoOpen: false,
+        editing: null,
+      };
+
+      function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+      function uid(prefix) { return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`; }
+      function num(v, fallback = 0) { const n = Number(v); return Number.isFinite(n) ? n : fallback; }
+      function parseTags(str) {
+        return Array.from(new Set(String(str || '').split(',').map((t) => t.trim()).filter(Boolean)));
+      }
+
+      function formatSignedDelta(val, suffix) {
+        const n = num(val, 0);
+        if (n === 0) return '';
+        return `${n > 0 ? '+' : ''}${n}${suffix}`;
+      }
+
+      function formatAddsPreview(red, black, white) {
+        const r = num(red, 0);
+        const b = num(black, 0);
+        const w = num(white, 0);
+        const fmt = (v, k) => `${v >= 0 ? '+' : ''}${v}${k}`;
+        return `Adds: ${fmt(r, 'R')} · ${fmt(b, 'B')} · ${fmt(w, 'W')}`;
+      }
+
+      function updateDicePreviews() {
+        const unitPreview = document.getElementById('newUnitDicePreview');
+        if (unitPreview) {
+          const ur = Math.max(0, num(document.getElementById('newUnitRed')?.value, 0));
+          const ub = Math.max(0, num(document.getElementById('newUnitBlack')?.value, 0));
+          const uw = Math.max(0, num(document.getElementById('newUnitWhite')?.value, 0));
+          unitPreview.textContent = `Pool: ${ur}R · ${ub}B · ${uw}W`;
+        }
+        const newPreview = document.getElementById('newLoadoutDicePreview');
+        if (newPreview) {
+          newPreview.textContent = formatAddsPreview(
+            document.getElementById('newLoadoutRed')?.value,
+            document.getElementById('newLoadoutBlack')?.value,
+            document.getElementById('newLoadoutWhite')?.value
+          );
+        }
+        const editPreview = document.getElementById('editLoadoutDicePreview');
+        if (editPreview && ui.editing?.kind === 'loadout') {
+          editPreview.textContent = formatAddsPreview(
+            document.getElementById('editEntityRed')?.value,
+            document.getElementById('editEntityBlack')?.value,
+            document.getElementById('editEntityWhite')?.value
+          );
+        }
+      }
+
+      function formatUnitDicePills(u) {
+        const pills = [];
+        const red = Math.max(0, num(u.red, 0));
+        const black = Math.max(0, num(u.black, 0));
+        const white = Math.max(0, num(u.white, 0));
+        if (red > 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-rose-500/20 border border-rose-400/40 text-rose-200">${red}R</span>`);
+        if (black > 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-slate-500/25 border border-slate-400/40 text-slate-200">${black}B</span>`);
+        if (white > 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-sky-100/15 border border-sky-200/35 text-sky-100">${white}W</span>`);
+        if (!pills.length) pills.push('<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-imperial-surface/80 border border-imperial-border/70 text-imperial-muted">0R 0B 0W</span>');
+        return pills.join('');
+      }
+
+      function formatLoadoutDicePills(lo) {
+        const pills = [];
+        const red = num(lo.red, 0);
+        const black = num(lo.black, 0);
+        const white = num(lo.white, 0);
+        const wounds = num(lo.wounds, 0);
+        const pts = num(lo.points, 0);
+
+        if (red !== 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-rose-500/20 border border-rose-400/40 text-rose-200">${formatSignedDelta(red, 'R')}</span>`);
+        if (black !== 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-slate-500/25 border border-slate-400/40 text-slate-200">${formatSignedDelta(black, 'B')}</span>`);
+        if (white !== 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-sky-100/15 border border-sky-200/35 text-sky-100">${formatSignedDelta(white, 'W')}</span>`);
+        if (wounds !== 0) {
+          const wTone = wounds > 0 ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-200' : 'bg-amber-500/15 border-amber-400/35 text-amber-200';
+          pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold border ${wTone}">${formatSignedDelta(wounds, 'Wounds')}</span>`);
+        }
+        if (pts !== 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-amber-500/15 border border-amber-400/35 text-amber-200">${formatSignedDelta(pts, 'pts')}</span>`);
+        if (!pills.length) pills.push('<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-imperial-surface/80 border border-imperial-border/70 text-imperial-muted">No Δ dice</span>');
+        return pills.join('');
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              return {
+                baseUnits: Array.isArray(parsed.baseUnits) ? parsed.baseUnits : [],
+                loadouts: Array.isArray(parsed.loadouts) ? parsed.loadouts : [],
+                composedProfiles: Array.isArray(parsed.composedProfiles) ? parsed.composedProfiles : [],
+              };
+            }
+          }
+        } catch (_e) {}
+        return clone(DEFAULT_STATE);
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_e) {}
+      }
+
+      function showToast(msg, isError = false) {
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+        const toastDot = document.getElementById('toastDot');
+        if (!toast || !toastMsg) return;
+        toastMsg.textContent = msg;
+        if (toastDot) toastDot.className = `w-2 h-2 rounded-full ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-2'), 2400);
+      }
+
+      function getSaveChance(defDie, defSurge) {
+        const d = DICE.def[defDie] || DICE.def.white;
+        const surgeVal = defSurge === 'surge' ? d.surge : 0;
+        return Math.min(1, Math.max(0.05, d.save + surgeVal));
+      }
+
+      function computeComposedMetrics(profile, aims = 0) {
+        const unit = state.baseUnits.find((u) => u.id === profile.baseUnitId);
+        if (!unit) {
+          return { points: 0, wounds: 0, wEff: 0, defIdx: 0, ptsWeff: 0, hc: 0, offIdx: 0, ptsHC: 0, saveChance: 0, diceLabel: '0R 0B 0W', rerollsUsed: 0, rerollBudget: 0, missesLeft: 0 };
+        }
+
+        const linkedLoadouts = (profile.loadoutIds || [])
+          .map((id) => state.loadouts.find((l) => l.id === id))
+          .filter(Boolean);
+
+        let points = Math.max(1, num(unit.points, 1));
+        let wounds = Math.max(1, num(unit.wounds, 1));
+        let red = Math.max(0, num(unit.red, 0));
+        let black = Math.max(0, num(unit.black, 0));
+        let white = Math.max(0, num(unit.white, 0));
+        let defDie = unit.defDie || 'white';
+        let defSurge = unit.defSurge || 'none';
+        let atkSurge = unit.atkSurge || 'none';
+
+        for (const lo of linkedLoadouts) {
+          points += num(lo.points, 0);
+          wounds = Math.max(1, wounds + num(lo.wounds, 0));
+          red = Math.max(0, red + num(lo.red, 0));
+          black = Math.max(0, black + num(lo.black, 0));
+          white = Math.max(0, white + num(lo.white, 0));
+          if (lo.inheritDefense === false) {
+            defDie = lo.defDie || defDie;
+            defSurge = lo.defSurge || defSurge;
+          }
+          if (lo.inheritAtkSurge === false) {
+            atkSurge = lo.atkSurge || atkSurge;
+          }
+        }
+        points = Math.max(1, points);
+
+        const saveChance = getSaveChance(defDie, defSurge);
+        const wEff = wounds / saveChance;
+        const defIdx = (wEff / points) * 100;
+        const ptsWeff = wEff > 0 ? points / wEff : 0;
+
+        const pools = [
+          { key: 'red', count: red, cfg: DICE.atk.red },
+          { key: 'black', count: black, cfg: DICE.atk.black },
+          { key: 'white', count: white, cfg: DICE.atk.white },
+        ];
+
+        const baseSuccessPerDie = (cfg) => cfg.hit + cfg.crit + (atkSurge === 'surge' || atkSurge === 'crit' ? cfg.surge : 0);
+        const totalDice = red + black + white;
+        const rerollsPerAim = Math.max(0, num(unit.rerollsPerAim, 2));
+        const rerollBudget = Math.max(0, aims) * rerollsPerAim;
+
+        let expectedMisses = 0;
+        let baseHC = 0;
+        for (const p of pools) {
+          const pSucc = Math.min(1, baseSuccessPerDie(p.cfg));
+          baseHC += p.count * pSucc;
+          expectedMisses += p.count * (1 - pSucc);
+        }
+
+        const rerollsUsed = Math.min(rerollBudget, expectedMisses, totalDice);
+        let remainingRerolls = rerollsUsed;
+        let bonusHC = 0;
+
+        for (const p of pools) {
+          if (remainingRerolls <= 0 || p.count <= 0) continue;
+          const pSucc = Math.min(1, baseSuccessPerDie(p.cfg));
+          const poolMisses = p.count * (1 - pSucc);
+          const usedOnPool = Math.min(remainingRerolls, poolMisses);
+          const gainPerReroll = Math.max(0, pSucc - (1 - pSucc));
+          bonusHC += usedOnPool * gainPerReroll * 0.5;
+          remainingRerolls -= usedOnPool;
+        }
+
+        const hc = baseHC + bonusHC;
+        const offIdx = (hc / points) * 100;
+        const ptsHC = hc > 0 ? points / hc : 0;
+        const missesLeft = Math.max(0, expectedMisses - rerollsUsed);
+
+        return {
+          points, wounds, wEff, defIdx, ptsWeff, hc, offIdx, ptsHC, saveChance,
+          diceLabel: `${red}R ${black}B ${white}W`,
+          rerollsUsed, rerollBudget, missesLeft,
+        };
+      }
+
+      function isLoadoutEligibleForUnit(loadout, unitId) {
+        if (!unitId) return true;
+        const allowed = Array.isArray(loadout.allowedUnitIds) ? loadout.allowedUnitIds : [];
+        return allowed.length === 0 || allowed.includes(unitId);
+      }
+
+      function showTab(tabKey) {
+        const map = {
+          home: 'tabHome',
+          calculator: 'tabCalculator',
+          units: 'tabUnits',
+          leaderboards: 'tabLeaderboards',
+        };
+        const target = map[tabKey] ? tabKey : 'home';
+        ui.activeTab = target;
+        Object.entries(map).forEach(([k, id]) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('hidden', k !== target);
+        });
+        if (target === 'calculator') {
+          renderBuilderControls();
+          renderProfilesTable();
+        } else if (target === 'units') {
+          renderUnitsSection();
+        } else if (target === 'leaderboards') {
+          renderLeaderboards();
+        }
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_e) { window.scrollTo(0, 0); }
+      }
+
+      function renderBuilderControls() {
+        const unitSel = document.getElementById('builderBaseUnitSelect');
+        const emptyNotice = document.getElementById('builderEmptyUnitNotice');
+        const showAllEl = document.getElementById('builderShowAllLoadouts');
+        const listEl = document.getElementById('builderLoadoutsChecklist');
+        if (!unitSel || !listEl) return;
+
+        const hasUnits = state.baseUnits.length > 0;
+        if (emptyNotice) emptyNotice.classList.toggle('hidden', hasUnits);
+
+        if (!hasUnits) {
+          ui.selectedBaseUnitId = '';
+          ui.selectedLoadoutIds = [];
+          unitSel.innerHTML = '<option value="">No Base Units added yet</option>';
+          unitSel.disabled = true;
+          listEl.innerHTML = '<div class="text-xs text-imperial-muted py-2">Add a Base Unit and Modular Loadouts in Units &amp; Loadouts to compose profiles.</div>';
+        } else {
+          unitSel.disabled = false;
+          if (!state.baseUnits.some((u) => u.id === ui.selectedBaseUnitId)) {
+            ui.selectedBaseUnitId = state.baseUnits[0].id;
+          }
+          unitSel.innerHTML = state.baseUnits
+            .map((u) => `<option value="${u.id}" ${u.id === ui.selectedBaseUnitId ? 'selected' : ''}>${u.name} (${u.points} pts)</option>`)
+            .join('');
+
+          if (showAllEl) showAllEl.checked = ui.showAllLoadouts;
+
+          const visibleLoadouts = ui.showAllLoadouts
+            ? state.loadouts
+            : state.loadouts.filter((lo) => isLoadoutEligibleForUnit(lo, ui.selectedBaseUnitId));
+
+          ui.selectedLoadoutIds = ui.selectedLoadoutIds.filter((id) => visibleLoadouts.some((l) => l.id === id));
+
+          listEl.innerHTML = visibleLoadouts.length
+            ? visibleLoadouts.map((lo) => {
+              const checked = ui.selectedLoadoutIds.includes(lo.id);
+              const modeLabel = lo.inheritDefense === false ? 'Override Save' : 'Inherits Save';
+              const diceChips = formatLoadoutDicePills(lo);
+              return `
+                <label class="flex items-start justify-between gap-2.5 p-2.5 rounded-xl bg-imperial-card/80 border ${checked ? 'border-imperial-holo/60' : 'border-imperial-border'} cursor-pointer text-xs">
+                  <span class="flex items-start gap-2 min-w-0">
+                    <input type="checkbox" data-builder-loadout="${lo.id}" ${checked ? 'checked' : ''} class="accent-sky-400 rounded mt-0.5 shrink-0" />
+                    <span class="min-w-0 space-y-1">
+                      <span class="font-semibold text-white block truncate">${lo.name}</span>
+                      <span class="flex flex-wrap items-center gap-1">${diceChips}</span>
+                    </span>
+                  </span>
+                  <span class="text-[10px] font-mono text-imperial-muted shrink-0 text-right">${modeLabel}</span>
+                </label>`;
+            }).join('')
+            : '<div class="text-xs text-imperial-muted py-2">No modular loadouts yet. Toggle "Show all loadouts" or add loadouts in Units &amp; Loadouts.</div>';
+        }
+
+        const nameInput = document.getElementById('builderProfileName');
+        const unit = state.baseUnits.find((u) => u.id === ui.selectedBaseUnitId);
+        const draftProfile = {
+          baseUnitId: ui.selectedBaseUnitId,
+          loadoutIds: ui.selectedLoadoutIds,
+        };
+        const m = computeComposedMetrics(draftProfile, 0);
+
+        document.getElementById('previewTitle').textContent = (nameInput && nameInput.value.trim()) || (unit ? unit.name : 'Blank Slate');
+        document.getElementById('previewSubtitle').textContent = unit
+          ? `${m.points} pts · ${m.wounds} Wounds · ${unit.rerollsPerAim ?? 2} rerolls/aim`
+          : '0 pts · 0 Wounds · 0 rerolls/aim';
+        document.getElementById('previewSaveLabel').textContent = unit ? `${(m.saveChance * 100).toFixed(1)}% save` : '—';
+        document.getElementById('previewWeff').textContent = m.wEff.toFixed(2);
+        document.getElementById('previewDefIdx').textContent = m.defIdx.toFixed(2);
+        document.getElementById('previewPtsWeff').textContent = m.ptsWeff.toFixed(2);
+        document.getElementById('previewDiceLabel').textContent = m.diceLabel;
+        document.getElementById('previewHC').textContent = m.hc.toFixed(2);
+        document.getElementById('previewOffIdx').textContent = m.offIdx.toFixed(2);
+        document.getElementById('previewPtsHC').textContent = m.ptsHC.toFixed(2);
+      }
+
+      function renderProfilesTable() {
+        const tbody = document.getElementById('profilesTableBody');
+        const badge = document.getElementById('profileCountBadge');
+        if (!tbody) return;
+        if (badge) badge.textContent = String(state.composedProfiles.length);
+
+        if (!state.composedProfiles.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center text-xs text-imperial-muted">No composed profiles saved yet. Use Compose Loadout on the left or Import CSV to begin.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = state.composedProfiles.map((p) => {
+          const m = computeComposedMetrics(p, 0);
+          return `
+            <tr class="hover:bg-imperial-card/50">
+              <td class="px-3 py-2.5 font-semibold text-white">${p.name}</td>
+              <td class="px-2 py-2.5 text-right font-mono text-imperial-muted">${m.points}</td>
+              <td class="px-2 py-2.5 text-right font-mono text-white">${m.wEff.toFixed(2)}</td>
+              <td class="px-2 py-2.5 text-right font-mono text-sky-400 font-bold">${m.defIdx.toFixed(2)}</td>
+              <td class="px-2 py-2.5 text-right font-mono text-white">${m.hc.toFixed(2)}</td>
+              <td class="px-2 py-2.5 text-right font-mono text-rose-400 font-bold">${m.offIdx.toFixed(2)}</td>
+              <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                <button type="button" data-edit-profile="${p.id}" class="px-2 py-1 rounded-lg bg-imperial-card hover:bg-slate-700 border border-imperial-border text-[11px] font-semibold text-white mr-1">Edit</button>
+                <button type="button" data-delete-profile="${p.id}" class="px-2 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-800/60 text-[11px] font-semibold text-rose-200">Del</button>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      function renderUnitsSection() {
+        const filterSel = document.getElementById('loadoutUnitFilter');
+        const newChecklist = document.getElementById('newLoadoutUnitsChecklist');
+        const unitsList = document.getElementById('baseUnitsList');
+        const loList = document.getElementById('loadoutsList');
+
+        if (filterSel) {
+          filterSel.innerHTML = '<option value="all">All Base Units</option>' +
+            state.baseUnits.map((u) => `<option value="${u.id}" ${ui.loadoutUnitFilter === u.id ? 'selected' : ''}>${u.name}</option>`).join('');
+        }
+
+        if (newChecklist) {
+          newChecklist.innerHTML = state.baseUnits.length
+            ? state.baseUnits.map((u) => `
+              <label class="flex items-center gap-2 text-xs text-white cursor-pointer">
+                <input type="checkbox" data-new-lo-unit="${u.id}" class="accent-emerald-400 rounded" />
+                <span class="truncate">${u.name}</span>
+              </label>`).join('')
+            : '<div class="col-span-2 text-[11px] text-imperial-muted">No Base Units yet (leave empty to allow all units).</div>';
+        }
+
+        updateDicePreviews();
+
+        if (unitsList) {
+          unitsList.innerHTML = state.baseUnits.length
+            ? state.baseUnits.map((u) => `
+              <div class="p-3 rounded-xl bg-imperial-card/80 border border-imperial-border flex items-start justify-between gap-3">
+                <div class="min-w-0 space-y-1.5">
+                  <div class="font-bold text-sm text-white">${u.name}</div>
+                  <div class="flex flex-wrap items-center gap-1.5">${formatUnitDicePills(u)}</div>
+                  <div class="text-[11px] text-imperial-muted">${u.points} pts · ${u.wounds}W · ${u.rerollsPerAim ?? 2} rerolls/aim · ${u.defDie} save</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-edit-unit="${u.id}" class="px-2.5 py-1 rounded-lg bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-semibold text-white">Edit</button>
+                  <button type="button" data-delete-unit="${u.id}" class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-800/60 text-xs font-semibold text-rose-200">Del</button>
+                </div>
+              </div>`).join('')
+            : '<div class="text-xs text-imperial-muted py-2">No Base Units yet. Create your first unit above.</div>';
+        }
+
+        if (loList) {
+          const filtered = ui.loadoutUnitFilter === 'all'
+            ? state.loadouts
+            : state.loadouts.filter((lo) => isLoadoutEligibleForUnit(lo, ui.loadoutUnitFilter));
+          loList.innerHTML = filtered.length
+            ? filtered.map((lo) => {
+              const linkedNames = (lo.allowedUnitIds || []).length
+                ? lo.allowedUnitIds.map((id) => state.baseUnits.find((u) => u.id === id)?.name).filter(Boolean).join(', ')
+                : 'All Units';
+              const defMode = lo.inheritDefense === false ? `${lo.defDie} override` : 'inherits defense';
+              const diceChips = formatLoadoutDicePills(lo);
+              return `
+                <div class="p-3 rounded-xl bg-imperial-card/80 border border-imperial-border flex items-start justify-between gap-3">
+                  <div class="min-w-0 space-y-1.5">
+                    <div class="font-bold text-sm text-white">${lo.name} <span class="text-[10px] font-normal text-imperial-holo ml-1">${lo.category || ''}</span></div>
+                    <div class="flex flex-wrap items-center gap-1.5">${diceChips}</div>
+                    <div class="text-[11px] text-imperial-muted">${defMode} · Links: ${linkedNames || 'All Units'}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-edit-loadout="${lo.id}" class="px-2.5 py-1 rounded-lg bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-semibold text-white">Edit</button>
+                    <button type="button" data-delete-loadout="${lo.id}" class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-800/60 text-xs font-semibold text-rose-200">Del</button>
+                  </div>
+                </div>`;
+            }).join('')
+            : '<div class="text-xs text-imperial-muted py-2">No Modular Loadouts yet. Create your first upgrade above.</div>';
+        }
+      }
+
+      function renderLeaderboards() {
+        const isOff = ui.lbSubTab === 'offensive';
+        document.getElementById('lbOffensivePanel')?.classList.toggle('hidden', !isOff);
+        document.getElementById('lbDefensivePanel')?.classList.toggle('hidden', isOff);
+
+        const offBtn = document.getElementById('lbTabOff');
+        const defBtn = document.getElementById('lbTabDef');
+        if (offBtn && defBtn) {
+          offBtn.className = `px-4 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider transition ${isOff ? 'bg-imperial-crimson text-white' : 'text-imperial-muted hover:text-white'}`;
+          defBtn.className = `px-4 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider transition ${!isOff ? 'bg-sky-600 text-white' : 'text-imperial-muted hover:text-white'}`;
+        }
+
+        document.querySelectorAll('.aim-btn').forEach((btn) => {
+          const val = Number(btn.dataset.aim);
+          const active = val === ui.lbAims;
+          btn.className = `aim-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border transition ${active ? 'bg-imperial-amber text-slate-950 border-amber-300' : 'bg-imperial-surface text-imperial-muted border-imperial-border hover:text-white'}`;
+        });
+
+        const allTags = Array.from(new Set(state.composedProfiles.flatMap((p) => p.tags || [])));
+        const tagBar = document.getElementById('lbTagFilterBar');
+        if (tagBar) {
+          tagBar.innerHTML = ['ALL', ...allTags].map((t) => {
+            const active = ui.lbTag === t;
+            return `<button type="button" data-lb-tag="${t}" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${active ? 'bg-imperial-holo text-slate-950 border-sky-300' : 'bg-imperial-surface text-imperial-muted border-imperial-border hover:text-white'}">${t}</button>`;
+          }).join('');
+        }
+
+        document.getElementById('offIndexPopover')?.classList.toggle('hidden', !ui.offInfoOpen);
+
+        const profiles = state.composedProfiles.filter((p) => ui.lbTag === 'ALL' || (p.tags || []).includes(ui.lbTag));
+
+        if (!profiles.length) {
+          const emptyCard = '<div class="p-6 rounded-xl bg-imperial-card/60 border border-imperial-border text-center text-xs text-imperial-muted">No profiles in this leaderboard yet. Add units and save composed profiles in Calculator &amp; Builder.</div>';
+          document.getElementById('lbOffensiveList').innerHTML = emptyCard;
+          document.getElementById('lbDefensiveList').innerHTML = emptyCard;
+          return;
+        }
+
+        const offRows = profiles
+          .map((p) => ({ p, m: computeComposedMetrics(p, ui.lbAims) }))
+          .sort((a, b) => b.m.offIdx - a.m.offIdx);
+
+        document.getElementById('lbOffensiveList').innerHTML = offRows.map((row, i) => `
+          <div class="lb-row p-3.5 rounded-xl bg-imperial-card/85 border border-imperial-border flex items-center justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-mono font-extrabold text-imperial-muted">#${i + 1}</span>
+                <span class="lb-name font-bold text-sm text-white">${row.p.name}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/20 border border-rose-400/40 text-rose-200">H+C: ${row.m.hc.toFixed(2)}</span>
+              </div>
+              <div class="text-[11px] text-imperial-muted font-mono">
+                ${row.m.points} pts · ${row.m.diceLabel} · Rerolls ${row.m.rerollsUsed.toFixed(1)}/${row.m.rerollBudget} · ${row.m.missesLeft.toFixed(1)} misses left
+              </div>
+            </div>
+            <div class="lb-score text-right shrink-0">
+              <div class="text-lg font-extrabold text-rose-400">${row.m.offIdx.toFixed(2)}</div>
+              <div class="text-[10px] uppercase text-imperial-muted">Off.Idx</div>
+            </div>
+          </div>`).join('');
+
+        const defRows = profiles
+          .map((p) => ({ p, m: computeComposedMetrics(p, ui.lbAims) }))
+          .sort((a, b) => b.m.defIdx - a.m.defIdx);
+
+        document.getElementById('lbDefensiveList').innerHTML = defRows.map((row, i) => `
+          <div class="lb-row p-3.5 rounded-xl bg-imperial-card/85 border border-imperial-border flex items-center justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-mono font-extrabold text-imperial-muted">#${i + 1}</span>
+                <span class="lb-name font-bold text-sm text-white">${row.p.name}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-500/15 border border-sky-400/35 text-sky-200">W_eff: ${row.m.wEff.toFixed(2)}</span>
+              </div>
+              <div class="text-[11px] text-imperial-muted font-mono">
+                ${row.m.points} pts · ${row.m.wounds}W · ${(row.m.saveChance * 100).toFixed(1)}% save
+              </div>
+            </div>
+            <div class="lb-score text-right shrink-0">
+              <div class="text-lg font-extrabold text-sky-400">${row.m.defIdx.toFixed(2)}</div>
+              <div class="text-[10px] uppercase text-imperial-muted">Def.Idx</div>
+            </div>
+          </div>`).join('');
+      }
+
+      function openEditModal(kind, id) {
+        const modal = document.getElementById('editEntityModal');
+        if (!modal) return;
+        ui.editing = { kind, id };
+
+        const nameInput = document.getElementById('editEntityNameInput');
+        const tagsInput = document.getElementById('editEntityTagsInput');
+        const catWrap = document.getElementById('editEntityCategoryWrap');
+        const nameCol = document.getElementById('editNameCol');
+        const unitsWrap = document.getElementById('editLoadoutUnitsWrap');
+        const statsFields = document.getElementById('editStatsFields');
+        const rerollsWrap = document.getElementById('editUnitRerollsWrap');
+        const loOverrideWrap = document.getElementById('editLoadoutOverrideToggleWrap');
+        const defSurgeFields = document.getElementById('editDefenseSurgeFields');
+        const editLoPreview = document.getElementById('editLoadoutDicePreview');
+
+        const defDieSel = document.getElementById('editEntityDefDie');
+        const defSurgeSel = document.getElementById('editEntityDefSurge');
+        const atkSurgeSel = document.getElementById('editEntityAtkSurge');
+        defDieSel.innerHTML = '<option value="white">White Save</option><option value="red">Red Save</option>';
+        defSurgeSel.innerHTML = '<option value="none">No Def Surge</option><option value="surge">Def Surge→Save</option>';
+        atkSurgeSel.innerHTML = '<option value="none">No Atk Surge</option><option value="surge">Atk Surge→Hit</option><option value="crit">Atk Surge→Crit</option>';
+
+        catWrap.classList.add('hidden');
+        nameCol.className = 'sm:col-span-12';
+        unitsWrap.classList.add('hidden');
+        statsFields.classList.add('hidden');
+        rerollsWrap.classList.add('hidden');
+        loOverrideWrap.classList.add('hidden');
+        editLoPreview.classList.add('hidden');
+
+        if (kind === 'profile') {
+          const p = state.composedProfiles.find((x) => x.id === id);
+          if (!p) return;
+          document.getElementById('editEntityBadge').textContent = 'Edit Composed Profile';
+          document.getElementById('editEntityTitle').textContent = p.name;
+          nameInput.value = p.name;
+          tagsInput.value = (p.tags || []).join(', ');
+        } else if (kind === 'unit') {
+          const u = state.baseUnits.find((x) => x.id === id);
+          if (!u) return;
+          document.getElementById('editEntityBadge').textContent = 'Edit Base Unit';
+          document.getElementById('editEntityTitle').textContent = u.name;
+          document.getElementById('editRedLabel').textContent = 'Red Atk';
+          document.getElementById('editBlackLabel').textContent = 'Black Atk';
+          document.getElementById('editWhiteLabel').textContent = 'White Atk';
+          nameInput.value = u.name;
+          tagsInput.value = (u.tags || []).join(', ');
+          statsFields.classList.remove('hidden');
+          rerollsWrap.classList.remove('hidden');
+          defSurgeFields.classList.remove('hidden');
+          document.getElementById('editEntityPoints').value = u.points;
+          document.getElementById('editEntityWounds').value = u.wounds;
+          document.getElementById('editEntityRed').value = u.red;
+          document.getElementById('editEntityBlack').value = u.black;
+          document.getElementById('editEntityWhite').value = u.white;
+          document.getElementById('editEntityRerollsPerAim').value = u.rerollsPerAim ?? 2;
+          defDieSel.value = u.defDie || 'white';
+          defSurgeSel.value = u.defSurge || 'none';
+          atkSurgeSel.value = u.atkSurge || 'none';
+        } else if (kind === 'loadout') {
+          const lo = state.loadouts.find((x) => x.id === id);
+          if (!lo) return;
+          document.getElementById('editEntityBadge').textContent = 'Edit Modular Loadout';
+          document.getElementById('editEntityTitle').textContent = lo.name;
+          document.getElementById('editRedLabel').textContent = 'Red Atk Δ';
+          document.getElementById('editBlackLabel').textContent = 'Black Atk Δ';
+          document.getElementById('editWhiteLabel').textContent = 'White Atk Δ';
+          nameInput.value = lo.name;
+          tagsInput.value = (lo.tags || []).join(', ');
+          catWrap.classList.remove('hidden');
+          nameCol.className = 'sm:col-span-7';
+          document.getElementById('editEntityCategorySelect').value = lo.category || 'Squad Upgrade';
+          unitsWrap.classList.remove('hidden');
+          const allowed = Array.isArray(lo.allowedUnitIds) ? lo.allowedUnitIds : [];
+          document.getElementById('editLoadoutUnitsChecklist').innerHTML = state.baseUnits.map((u) => `
+            <label class="flex items-center gap-2 text-xs text-white cursor-pointer">
+              <input type="checkbox" data-edit-lo-unit="${u.id}" ${allowed.includes(u.id) ? 'checked' : ''} class="accent-emerald-400 rounded" />
+              <span class="truncate">${u.name}</span>
+            </label>`).join('');
+          statsFields.classList.remove('hidden');
+          loOverrideWrap.classList.remove('hidden');
+          editLoPreview.classList.remove('hidden');
+          document.getElementById('editEntityPoints').value = lo.points;
+          document.getElementById('editEntityWounds').value = lo.wounds;
+          document.getElementById('editEntityRed').value = lo.red;
+          document.getElementById('editEntityBlack').value = lo.black;
+          document.getElementById('editEntityWhite').value = lo.white;
+          const isOverride = lo.inheritDefense === false;
+          const toggle = document.getElementById('editLoadoutOverrideToggle');
+          toggle.checked = isOverride;
+          defSurgeFields.classList.toggle('hidden', !isOverride);
+          defDieSel.value = lo.defDie || 'white';
+          defSurgeSel.value = lo.defSurge || 'none';
+          atkSurgeSel.value = lo.atkSurge || 'none';
+          updateDicePreviews();
+        }
+
+        document.getElementById('modalQuickTagChips').innerHTML = QUICK_TAGS.map((t) => `
+          <button type="button" data-quick-tag="${t}" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-imperial-surface border border-imperial-border text-imperial-muted hover:text-white">+ ${t}</button>
+        `).join('');
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeEditModal() {
+        const modal = document.getElementById('editEntityModal');
+        if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        ui.editing = null;
+      }
+
+      function saveEditModal() {
+        if (!ui.editing) return;
+        const { kind, id } = ui.editing;
+        const name = document.getElementById('editEntityNameInput').value.trim();
+        if (!name) return showToast('Name cannot be empty', true);
+        const tags = parseTags(document.getElementById('editEntityTagsInput').value);
+
+        if (kind === 'profile') {
+          const p = state.composedProfiles.find((x) => x.id === id);
+          if (p) { p.name = name; p.tags = tags; }
+        } else if (kind === 'unit') {
+          const u = state.baseUnits.find((x) => x.id === id);
+          if (u) {
+            u.name = name;
+            u.tags = tags;
+            u.points = Math.max(1, num(document.getElementById('editEntityPoints').value, u.points));
+            u.wounds = Math.max(1, num(document.getElementById('editEntityWounds').value, u.wounds));
+            u.red = Math.max(0, num(document.getElementById('editEntityRed').value, 0));
+            u.black = Math.max(0, num(document.getElementById('editEntityBlack').value, 0));
+            u.white = Math.max(0, num(document.getElementById('editEntityWhite').value, 0));
+            u.rerollsPerAim = Math.max(0, num(document.getElementById('editEntityRerollsPerAim').value, 2));
+            u.defDie = document.getElementById('editEntityDefDie').value;
+            u.defSurge = document.getElementById('editEntityDefSurge').value;
+            u.atkSurge = document.getElementById('editEntityAtkSurge').value;
+          }
+        } else if (kind === 'loadout') {
+          const lo = state.loadouts.find((x) => x.id === id);
+          if (lo) {
+            lo.name = name;
+            lo.tags = tags;
+            lo.category = document.getElementById('editEntityCategorySelect').value;
+            lo.allowedUnitIds = Array.from(document.querySelectorAll('#editLoadoutUnitsChecklist input[type="checkbox"]:checked')).map((el) => el.dataset.editLoUnit);
+            lo.points = num(document.getElementById('editEntityPoints').value, 0);
+            lo.wounds = num(document.getElementById('editEntityWounds').value, 0);
+            lo.red = num(document.getElementById('editEntityRed').value, 0);
+            lo.black = num(document.getElementById('editEntityBlack').value, 0);
+            lo.white = num(document.getElementById('editEntityWhite').value, 0);
+            const isOverride = document.getElementById('editLoadoutOverrideToggle').checked;
+            lo.inheritDefense = !isOverride;
+            lo.inheritAtkSurge = !isOverride;
+            lo.defDie = document.getElementById('editEntityDefDie').value;
+            lo.defSurge = document.getElementById('editEntityDefSurge').value;
+            lo.atkSurge = document.getElementById('editEntityAtkSurge').value;
+          }
+        }
+
+        saveState();
+        closeEditModal();
+        renderProfilesTable();
+        renderUnitsSection();
+        renderBuilderControls();
+        renderLeaderboards();
+        showToast('Updated & recalculated linked profiles');
+      }
+
+      function exportCsv() {
+        const rows = [['name', 'baseUnitId', 'loadoutIds', 'tags', 'points', 'defIdx', 'offIdx']];
+        for (const p of state.composedProfiles) {
+          const m = computeComposedMetrics(p, 0);
+          rows.push([
+            `"${String(p.name).replace(/"/g, '""')}"`,
+            p.baseUnitId,
+            `"${(p.loadoutIds || []).join('|')}"`,
+            `"${(p.tags || []).join('|')}"`,
+            m.points, m.defIdx.toFixed(2), m.offIdx.toFixed(2),
+          ]);
+        }
+        const blob = new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'legion-datapad-profiles.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported CSV');
+      }
+
+      function importCsvFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const lines = String(reader.result || '').split(/\r?\n/).filter(Boolean);
+          if (lines.length < 2) return showToast('CSV has no data rows', true);
+          if (!state.baseUnits.length) return showToast('Add a Base Unit first before importing profiles', true);
+          let added = 0;
+          for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].match(/("([^"]|"")*"|[^,]+)/g) || [];
+            const clean = (s) => (s || '').replace(/^"|"$/g, '').replace(/""/g, '').trim();
+            const name = clean(cols[0]);
+            if (!name) continue;
+            const baseUnitId = state.baseUnits.some((u) => u.id === clean(cols[1])) ? clean(cols[1]) : state.baseUnits[0].id;
+            const loadoutIds = clean(cols[2]).split('|').filter((id) => state.loadouts.some((l) => l.id === id));
+            const tags = clean(cols[3]).split('|').filter(Boolean);
+            state.composedProfiles.push({ id: uid('cp'), name, baseUnitId, loadoutIds, tags });
+            added++;
+          }
+          saveState();
+          renderProfilesTable();
+          renderLeaderboards();
+          showToast(`Imported ${added} profile(s)`);
+        };
+        reader.readAsText(file);
+      }
+
+      // Single document-level event delegation
+      document.addEventListener('click', (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+
+        const stepBtn = target.closest('[data-step-target]');
+        if (stepBtn) {
+          const inp = document.getElementById(stepBtn.dataset.stepTarget);
+          if (inp) {
+            const delta = Number(stepBtn.dataset.step) || 0;
+            const minAttr = inp.getAttribute('min');
+            const minVal = minAttr !== null ? Number(minAttr) : -Infinity;
+            const next = Math.max(minVal, num(inp.value, 0) + delta);
+            inp.value = String(next);
+            updateDicePreviews();
+          }
+          return;
+        }
+
+        const openTabBtn = target.closest('[data-open-tab]');
+        if (openTabBtn) return showTab(openTabBtn.dataset.openTab);
+        if (target.closest('[data-home]')) return showTab('home');
+
+        const lbTabBtn = target.closest('[data-lb-tab]');
+        if (lbTabBtn) { ui.lbSubTab = lbTabBtn.dataset.lbTab; return renderLeaderboards(); }
+
+        const aimBtn = target.closest('[data-aim]');
+        if (aimBtn) { ui.lbAims = Number(aimBtn.dataset.aim) || 0; return renderLeaderboards(); }
+
+        const tagBtn = target.closest('[data-lb-tag]');
+        if (tagBtn) { ui.lbTag = tagBtn.dataset.lbTag; return renderLeaderboards(); }
+
+        const quickTagBtn = target.closest('[data-quick-tag]');
+        if (quickTagBtn) {
+          const inp = document.getElementById('editEntityTagsInput');
+          const current = parseTags(inp.value);
+          if (!current.includes(quickTagBtn.dataset.quickTag)) current.push(quickTagBtn.dataset.quickTag);
+          inp.value = current.join(', ');
+          return;
+        }
+
+        const editP = target.closest('[data-edit-profile]');
+        if (editP) return openEditModal('profile', editP.dataset.editProfile);
+        const editU = target.closest('[data-edit-unit]');
+        if (editU) return openEditModal('unit', editU.dataset.editUnit);
+        const editL = target.closest('[data-edit-loadout]');
+        if (editL) return openEditModal('loadout', editL.dataset.editLoadout);
+
+        const delP = target.closest('[data-delete-profile]');
+        if (delP) {
+          state.composedProfiles = state.composedProfiles.filter((p) => p.id !== delP.dataset.deleteProfile);
+          saveState(); renderProfilesTable(); renderLeaderboards();
+          return showToast('Profile deleted');
+        }
+        const delU = target.closest('[data-delete-unit]');
+        if (delU) {
+          const id = delU.dataset.deleteUnit;
+          state.baseUnits = state.baseUnits.filter((u) => u.id !== id);
+          state.composedProfiles = state.composedProfiles.filter((p) => p.baseUnitId !== id);
+          saveState(); renderUnitsSection(); renderProfilesTable(); renderBuilderControls(); renderLeaderboards();
+          return showToast('Base Unit removed');
+        }
+        const delL = target.closest('[data-delete-loadout]');
+        if (delL) {
+          const id = delL.dataset.deleteLoadout;
+          state.loadouts = state.loadouts.filter((l) => l.id !== id);
+          state.composedProfiles.forEach((p) => { p.loadoutIds = (p.loadoutIds || []).filter((x) => x !== id); });
+          saveState(); renderUnitsSection(); renderProfilesTable(); renderBuilderControls(); renderLeaderboards();
+          return showToast('Loadout removed');
+        }
+
+        const actionEl = target.closest('[data-action]');
+        if (!actionEl) return;
+        const action = actionEl.dataset.action;
+
+        if (action === 'toggle-off-info') { ui.offInfoOpen = !ui.offInfoOpen; return renderLeaderboards(); }
+        if (action === 'close-edit') return closeEditModal();
+        if (action === 'save-edit') return saveEditModal();
+        if (action === 'export-csv') return exportCsv();
+        if (action === 'import-csv') return document.getElementById('importCsvInput')?.click();
+        if (action === 'open-reset') {
+          const m = document.getElementById('confirmModal');
+          m.classList.remove('hidden'); m.classList.add('flex');
+          return;
+        }
+        if (action === 'cancel-reset') {
+          const m = document.getElementById('confirmModal');
+          m.classList.add('hidden'); m.classList.remove('flex');
+          return;
+        }
+        if (action === 'confirm-reset') {
+          state = clone(DEFAULT_STATE);
+          ui.selectedBaseUnitId = '';
+          ui.selectedLoadoutIds = [];
+          saveState();
+          const m = document.getElementById('confirmModal');
+          m.classList.add('hidden'); m.classList.remove('flex');
+          renderBuilderControls(); renderProfilesTable(); renderUnitsSection(); renderLeaderboards();
+          return showToast('Cleared to blank slate');
+        }
+        if (action === 'clear-builder') {
+          ui.selectedLoadoutIds = [];
+          document.getElementById('builderProfileName').value = '';
+          document.getElementById('builderProfileTags').value = '';
+          return renderBuilderControls();
+        }
+        if (action === 'save-composed') {
+          const unit = state.baseUnits.find((u) => u.id === ui.selectedBaseUnitId);
+          if (!unit) return showToast('Add a Base Unit first in Units & Loadouts', true);
+          const customName = document.getElementById('builderProfileName').value.trim();
+          const loNames = ui.selectedLoadoutIds.map((id) => state.loadouts.find((l) => l.id === id)?.name).filter(Boolean);
+          const name = customName || (loNames.length ? `${unit.name} + ${loNames.join(', ')}` : `${unit.name} (Bare)`);
+          const tags = parseTags(document.getElementById('builderProfileTags').value);
+          state.composedProfiles.unshift({ id: uid('cp'), name, baseUnitId: unit.id, loadoutIds: [...ui.selectedLoadoutIds], tags });
+          saveState();
+          renderProfilesTable();
+          renderLeaderboards();
+          return showToast('Saved composed profile');
+        }
+        if (action === 'add-unit') {
+          const name = document.getElementById('newUnitName').value.trim();
+          if (!name) return showToast('Enter a unit name', true);
+          const unit = {
+            id: uid('unit'),
+            name,
+            points: Math.max(1, num(document.getElementById('newUnitPoints').value, 44)),
+            wounds: Math.max(1, num(document.getElementById('newUnitWounds').value, 3)),
+            rerollsPerAim: Math.max(0, num(document.getElementById('newUnitRerolls').value, 2)),
+            red: Math.max(0, num(document.getElementById('newUnitRed').value, 0)),
+            black: Math.max(0, num(document.getElementById('newUnitBlack').value, 0)),
+            white: Math.max(0, num(document.getElementById('newUnitWhite').value, 0)),
+            defDie: document.getElementById('newUnitDefDie').value,
+            defSurge: document.getElementById('newUnitDefSurge').value,
+            atkSurge: document.getElementById('newUnitAtkSurge').value,
+            tags: parseTags(document.getElementById('newUnitTags').value),
+          };
+          state.baseUnits.push(unit);
+          if (!ui.selectedBaseUnitId) ui.selectedBaseUnitId = unit.id;
+          saveState();
+          document.getElementById('newUnitName').value = '';
+          document.getElementById('newUnitRed').value = '0';
+          document.getElementById('newUnitBlack').value = '0';
+          document.getElementById('newUnitWhite').value = '0';
+          renderUnitsSection();
+          renderBuilderControls();
+          showToast('Base Unit added');
+        }
+        if (action === 'add-loadout') {
+          const name = document.getElementById('newLoadoutName').value.trim();
+          if (!name) return showToast('Enter a loadout name', true);
+          const allowedUnitIds = Array.from(document.querySelectorAll('#newLoadoutUnitsChecklist input[type="checkbox"]:checked')).map((el) => el.dataset.newLoUnit);
+          const isOverride = document.getElementById('newLoadoutOverrideToggle').checked;
+          const lo = {
+            id: uid('lo'),
+            name,
+            category: document.getElementById('newLoadoutCategory').value,
+            points: num(document.getElementById('newLoadoutPoints').value, 0),
+            wounds: num(document.getElementById('newLoadoutWounds').value, 0),
+            red: num(document.getElementById('newLoadoutRed').value, 0),
+            black: num(document.getElementById('newLoadoutBlack').value, 0),
+            white: num(document.getElementById('newLoadoutWhite').value, 0),
+            inheritDefense: !isOverride,
+            inheritAtkSurge: !isOverride,
+            defDie: document.getElementById('newLoadoutDefDie').value,
+            defSurge: document.getElementById('newLoadoutDefSurge').value,
+            atkSurge: document.getElementById('newLoadoutAtkSurge').value,
+            allowedUnitIds,
+            tags: parseTags(document.getElementById('newLoadoutTags').value),
+          };
+          state.loadouts.push(lo);
+          saveState();
+          document.getElementById('newLoadoutName').value = '';
+          document.getElementById('newLoadoutRed').value = '0';
+          document.getElementById('newLoadoutBlack').value = '0';
+          document.getElementById('newLoadoutWhite').value = '0';
+          renderUnitsSection();
+          renderBuilderControls();
+          showToast('Loadout added');
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+        if (['newUnitRed', 'newUnitBlack', 'newUnitWhite', 'newLoadoutRed', 'newLoadoutBlack', 'newLoadoutWhite', 'editEntityRed', 'editEntityBlack', 'editEntityWhite'].includes(target.id)) {
+          updateDicePreviews();
+        }
+        if (target.id === 'builderProfileName') {
+          renderBuilderControls();
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+
+        if (target.id === 'builderBaseUnitSelect') {
+          ui.selectedBaseUnitId = target.value;
+          return renderBuilderControls();
+        }
+        if (target.id === 'builderShowAllLoadouts') {
+          ui.showAllLoadouts = target.checked;
+          return renderBuilderControls();
+        }
+        if (target.matches('[data-builder-loadout]')) {
+          const id = target.dataset.builderLoadout;
+          if (target.checked) {
+            if (!ui.selectedLoadoutIds.includes(id)) ui.selectedLoadoutIds.push(id);
+          } else {
+            ui.selectedLoadoutIds = ui.selectedLoadoutIds.filter((x) => x !== id);
+          }
+          return renderBuilderControls();
+        }
+        if (target.id === 'loadoutUnitFilter') {
+          ui.loadoutUnitFilter = target.value;
+          return renderUnitsSection();
+        }
+        if (target.id === 'newLoadoutOverrideToggle') {
+          document.getElementById('newLoadoutOverrideFields')?.classList.toggle('hidden', !target.checked);
+        }
+        if (target.id === 'editLoadoutOverrideToggle') {
+          document.getElementById('editDefenseSurgeFields')?.classList.toggle('hidden', !target.checked);
+        }
+        if (target.id === 'importCsvInput' && target.files && target.files[0]) {
+          importCsvFile(target.files[0]);
+          target.value = '';
+        }
+      });
+
+      window.LegionApp = { showTab, openTab: showTab };
+      showTab('home');
+    })();
+  </script>
+</body>
+</html>
