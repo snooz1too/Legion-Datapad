@@ -903,37 +903,47 @@
         const rerollsPerAim = Math.max(0, num(unit.rerollsPerAim, 2));
         const rerollBudget = Math.max(0, aims) * rerollsPerAim;
 
-        let expectedMisses = 0;
         let baseHC = 0;
-        for (const p of pools) {
+        const poolState = pools.map((p) => {
           const pSucc = Math.min(1, baseSuccessPerDie(p.cfg));
           baseHC += p.count * pSucc;
-          expectedMisses += p.count * (1 - pSucc);
-        }
+          return {
+            key: p.key,
+            count: p.count,
+            pSucc,
+            currentMisses: p.count * (1 - pSucc),
+          };
+        });
 
-        const rerollsUsed = Math.min(rerollBudget, expectedMisses, totalDice);
-        let remainingRerolls = rerollsUsed;
+        let rerollsUsed = 0;
         let bonusHC = 0;
 
-        for (const p of pools) {
-          if (remainingRerolls <= 0 || p.count <= 0) continue;
-          const pSucc = Math.min(1, baseSuccessPerDie(p.cfg));
-          const poolMisses = p.count * (1 - pSucc);
-          const usedOnPool = Math.min(remainingRerolls, poolMisses);
-          const gainPerReroll = Math.max(0, pSucc - (1 - pSucc));
-          bonusHC += usedOnPool * gainPerReroll * 0.5;
-          remainingRerolls -= usedOnPool;
+        for (let a = 0; a < Math.max(0, aims); a++) {
+          let aimRerollsLeft = rerollsPerAim;
+          if (aimRerollsLeft <= 0) break;
+
+          for (const p of poolState) {
+            if (aimRerollsLeft <= 0 || p.currentMisses <= 0) continue;
+            const usedOnPool = Math.min(aimRerollsLeft, p.currentMisses);
+            const gained = usedOnPool * p.pSucc;
+
+            bonusHC += gained;
+            rerollsUsed += usedOnPool;
+            p.currentMisses = Math.max(0, p.currentMisses - gained);
+            aimRerollsLeft -= usedOnPool;
+          }
         }
 
-        const hc = baseHC + bonusHC;
+        const hc = Math.min(totalDice, baseHC + bonusHC);
         const offIdx = (hc / points) * 100;
         const ptsHC = hc > 0 ? points / hc : 0;
-        const missesLeft = Math.max(0, expectedMisses - rerollsUsed);
+        const remainingNonHits = Math.max(0, totalDice - hc);
+        const rerollableLeft = remainingNonHits;
 
         return {
           points, wounds, wEff, defIdx, ptsWeff, hc, offIdx, ptsHC, saveChance,
           diceLabel: `${red}R ${black}B ${white}W`,
-          rerollsUsed, rerollBudget, missesLeft,
+          rerollsUsed, rerollBudget, missesLeft: remainingNonHits, remainingNonHits, rerollableLeft,
         };
       }
 
@@ -1190,7 +1200,7 @@
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/20 border border-rose-400/40 text-rose-200">H+C: ${row.m.hc.toFixed(2)}</span>
               </div>
               <div class="text-[11px] text-imperial-muted font-mono">
-                ${row.m.points} pts · ${row.m.diceLabel} · Rerolls ${row.m.rerollsUsed.toFixed(1)}/${row.m.rerollBudget} · ${row.m.missesLeft.toFixed(1)} misses left
+                ${row.m.points} pts · ${row.m.diceLabel} · Rerolls ${row.m.rerollsUsed.toFixed(1)}/${row.m.rerollBudget} · ${row.m.remainingNonHits.toFixed(1)} non-hits left
               </div>
             </div>
             <div class="lb-score text-right shrink-0">
