@@ -71,7 +71,7 @@
       </div>
       <div class="flex items-center gap-1.5 shrink-0 text-[10px] font-mono uppercase tracking-widest text-imperial-muted">
         <span class="w-1.5 h-1.5 rounded-full bg-imperial-holo/80"></span>
-        <span>MOD·V2</span>
+        <span>MOD·V2.16</span>
       </div>
     </div>
   </header>
@@ -86,15 +86,26 @@
     </div>
 
     <!-- Blank Slate Reset Confirmation Modal -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-      <div class="w-full max-w-sm rounded-2xl bg-imperial-surface border border-imperial-border p-5 shadow-2xl space-y-4">
-        <div>
-          <h3 class="text-base font-bold text-white">Reset to Blank Slate?</h3>
-          <p class="text-xs text-imperial-muted mt-1">Clears all Base Units, Modular Loadouts, and Composed Profiles from local storage so you can start fresh.</p>
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <div class="w-full max-w-md rounded-2xl bg-imperial-surface border border-rose-500/50 p-5 shadow-2xl space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-300 font-extrabold text-base flex items-center justify-center shrink-0">!</div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-rose-400">Warning · Destructive Wipe</div>
+            <h3 id="confirmModalTitle" class="text-base font-extrabold text-white mt-0.5">Wipe ALL saved data?</h3>
+            <p class="text-xs text-imperial-muted mt-1 leading-relaxed">
+              This permanently deletes <strong class="text-white">everything</strong> in local storage (<code class="text-rose-200">sw_legion_modular_v2</code>): all Base Units, Modular Loadouts, Composed Profiles, Results overrides, and Versus selections. Export a CSV first if you want a backup.
+            </p>
+          </div>
         </div>
-        <div class="flex items-center justify-end gap-2 pt-1">
-          <button type="button" data-action="cancel-reset" class="px-4 py-2 rounded-xl text-xs font-semibold bg-imperial-card hover:bg-slate-700 border border-imperial-border text-imperial-text transition">Cancel</button>
-          <button type="button" data-action="confirm-reset" class="px-4 py-2 rounded-xl text-xs font-semibold bg-imperial-crimson hover:bg-rose-500 text-white transition">Clear Blank Slate</button>
+        <div class="rounded-xl bg-rose-950/35 border border-rose-500/35 px-3 py-2 text-[11px] font-mono text-rose-200 flex items-center justify-between gap-2">
+          <span>Saved items to wipe:</span>
+          <span id="resetCountsSummary" class="font-bold text-white">0 Units · 0 Loadouts · 0 Profiles</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+          <button type="button" data-action="cancel-reset" class="px-4 py-2 rounded-xl text-xs font-semibold bg-imperial-card hover:bg-slate-700 border border-imperial-border text-imperial-text transition">Keep Data</button>
+          <button type="button" data-action="export-csv" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-imperial-card hover:bg-slate-700 border border-imperial-holo/40 text-imperial-holo transition">Export CSV First</button>
+          <button type="button" data-action="confirm-reset" class="px-4 py-2 rounded-xl text-xs font-bold bg-imperial-crimson hover:bg-rose-500 text-white transition">Yes, Wipe Everything</button>
         </div>
       </div>
     </div>
@@ -105,7 +116,7 @@
         <div>
           <div id="editEntityBadge" class="text-[10px] font-bold uppercase tracking-wider text-imperial-amber">Edit Entity</div>
           <h3 id="editEntityTitle" class="text-base font-bold text-white mt-0.5">Edit Details</h3>
-          <p class="text-xs text-imperial-muted mt-1">Changes recalculate composed profiles and leaderboards immediately.</p>
+          <p class="text-xs text-imperial-muted mt-1">Changes recalculate composed profiles and results immediately.</p>
         </div>
 
         <div class="space-y-3">
@@ -186,10 +197,22 @@
               Adds: +0R · +0B · +0W
             </div>
 
-            <div id="editUnitRerollsWrap" class="hidden">
-              <label for="editEntityRerollsPerAim" class="block text-[11px] font-semibold text-imperial-amber mb-1">Rerolls per Aim (Special Rules)</label>
-              <input id="editEntityRerollsPerAim" type="number" min="0" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+            <div id="editUnitRerollsWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="editEntityRerollsPerAim" class="block text-[11px] font-semibold text-imperial-amber mb-1">Rerolls per Aim (Special Rules)</label>
+                <input id="editEntityRerollsPerAim" type="number" min="0" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+              </div>
+              <div>
+                <label for="editEntitySharpshooter" class="block text-[11px] font-semibold text-imperial-holo mb-1">Sharpshooter (Cover Reduction)</label>
+                <input id="editEntitySharpshooter" type="number" min="0" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+              </div>
             </div>
+
+            <div id="editLoadoutSharpshooterWrap" class="hidden">
+              <label for="editLoadoutSharpshooterDelta" class="block text-[11px] font-semibold text-imperial-holo mb-1">Δ Sharpshooter (Cover Reduction)</label>
+              <input id="editLoadoutSharpshooterDelta" type="number" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+            </div>
+
             <div id="editLoadoutOverrideToggleWrap" class="hidden pt-1 border-t border-imperial-border/70">
               <label class="inline-flex items-center gap-2 text-xs font-semibold text-sky-300 cursor-pointer select-none">
                 <input id="editLoadoutOverrideToggle" type="checkbox" class="accent-sky-400 w-4 h-4 rounded" />
@@ -233,36 +256,33 @@
       <div class="text-center pb-1">
         <p class="text-[10px] font-bold uppercase tracking-[0.28em] text-imperial-holo/80">Command Hub · Blank Slate</p>
       </div>
-      <button type="button" data-open-tab="calculator" class="w-full py-5 px-6 rounded-2xl bg-imperial-surface/95 holo-frame hover:bg-imperial-card active:scale-[0.99] border border-imperial-border hover:border-imperial-amber/70 text-white font-extrabold text-lg transition flex items-center justify-between">
-        <span class="flex flex-col items-start text-left">
-          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-imperial-amber/85">01 · Tactical</span>
-          <span>Calculator &amp; Builder</span>
-        </span>
-        <span class="text-imperial-amber text-xl">→</span>
-      </button>
       <button type="button" data-open-tab="units" class="w-full py-5 px-6 rounded-2xl bg-imperial-surface/95 holo-frame hover:bg-imperial-card active:scale-[0.99] border border-imperial-border hover:border-emerald-400/70 text-white font-extrabold text-lg transition flex items-center justify-between">
         <span class="flex flex-col items-start text-left">
-          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-400/85">02 · Armory</span>
+          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-400/85">01 · Armory</span>
           <span>Units &amp; Loadouts</span>
         </span>
         <span class="text-emerald-400 text-xl">→</span>
       </button>
-      <button type="button" disabled aria-disabled="true" tabindex="-1" class="w-full py-5 px-6 rounded-2xl bg-slate-900/75 border border-slate-800 text-slate-500 font-extrabold text-lg opacity-55 grayscale cursor-not-allowed pointer-events-none select-none flex items-center justify-between">
+      <button type="button" data-open-tab="calculator" class="w-full py-5 px-6 rounded-2xl bg-imperial-surface/95 holo-frame hover:bg-imperial-card active:scale-[0.99] border border-imperial-border hover:border-imperial-amber/70 text-white font-extrabold text-lg transition flex items-center justify-between">
         <span class="flex flex-col items-start text-left">
-          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">03 · Holonet</span>
-          <span class="flex items-center gap-2.5 flex-wrap">
-            <span>Multi-Unit Compare</span>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-400">COMING SOON</span>
-          </span>
+          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-imperial-amber/85">02 · Tactical</span>
+          <span>Calculator &amp; Builder</span>
         </span>
-        <span class="text-slate-600 text-xs font-mono uppercase tracking-widest">LOCKED</span>
+        <span class="text-imperial-amber text-xl">→</span>
       </button>
       <button type="button" data-open-tab="leaderboards" class="w-full py-5 px-6 rounded-2xl bg-imperial-surface/95 holo-frame hover:bg-imperial-card active:scale-[0.99] border border-imperial-border hover:border-imperial-crimson/70 text-white font-extrabold text-lg transition flex items-center justify-between">
         <span class="flex flex-col items-start text-left">
-          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-imperial-crimson/90">04 · Rankings</span>
-          <span>Leaderboards</span>
+          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-imperial-crimson/90">03 · Rankings</span>
+          <span>Results</span>
         </span>
         <span class="text-imperial-crimson text-xl">→</span>
+      </button>
+      <button type="button" data-open-tab="versus" class="w-full py-5 px-6 rounded-2xl bg-imperial-surface/95 holo-frame hover:bg-imperial-card active:scale-[0.99] border border-imperial-border hover:border-imperial-holo/70 text-white font-extrabold text-lg transition flex items-center justify-between">
+        <span class="flex flex-col items-start text-left">
+          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-imperial-holo/85">04 · Holonet</span>
+          <span>Versus Matchup</span>
+        </span>
+        <span class="text-imperial-holo text-xl">→</span>
       </button>
     </section>
 
@@ -321,7 +341,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div id="previewTitle" class="text-lg font-extrabold text-white">Blank Slate</div>
-                <div id="previewSubtitle" class="text-xs text-imperial-muted">0 pts · 0 Wounds · 0 rerolls/aim</div>
+                <div id="previewSubtitle" class="text-xs text-imperial-muted">0 pts · 0 Wounds · 0 rerolls/aim · SS 0</div>
               </div>
               <div id="previewBadges" class="flex flex-wrap gap-1.5"></div>
             </div>
@@ -418,7 +438,7 @@
           <h3 class="text-base font-bold text-white">Base Units</h3>
           <div class="space-y-2.5">
             <input id="newUnitName" type="text" placeholder="Unit name" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label for="newUnitPoints" class="block text-[10px] font-bold uppercase tracking-wider text-imperial-amber mb-1">Points</label>
                 <input id="newUnitPoints" type="number" placeholder="Points" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
@@ -427,11 +447,20 @@
                 <label for="newUnitWounds" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1">Wounds</label>
                 <input id="newUnitWounds" type="number" placeholder="Wounds" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
               </div>
-              <div class="col-span-2 sm:col-span-1">
-                <label for="newUnitRerolls" class="block text-[10px] font-bold uppercase tracking-wider text-imperial-holo mb-1">Rerolls / Aim</label>
-                <input id="newUnitRerolls" type="number" min="0" value="2" placeholder="Rerolls/Aim" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
-              </div>
             </div>
+            <details class="rounded-xl bg-imperial-card/50 border border-imperial-border/80 px-3 py-2">
+              <summary class="text-[11px] font-bold uppercase tracking-wider text-imperial-holo cursor-pointer select-none">Advanced</summary>
+              <div class="grid grid-cols-2 gap-2.5 pt-2.5">
+                <div>
+                  <label for="newUnitRerolls" class="block text-[10px] font-bold uppercase tracking-wider text-imperial-holo mb-1">Rerolls / Aim</label>
+                  <input id="newUnitRerolls" type="number" min="0" value="2" placeholder="Rerolls/Aim" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-3 py-2 text-sm text-white" />
+                </div>
+                <div>
+                  <label for="newUnitSharpshooter" class="block text-[10px] font-bold uppercase tracking-wider text-sky-300 mb-1">Sharpshooter</label>
+                  <input id="newUnitSharpshooter" type="number" min="0" value="0" placeholder="0" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-3 py-2 text-sm text-white" />
+                </div>
+              </div>
+            </details>
 
             <!-- Unmistakable Base Unit Attack Dice Pool Cards -->
             <div class="rounded-xl bg-imperial-card/65 border border-imperial-border/80 p-3 space-y-2.5">
@@ -517,7 +546,7 @@
               </select>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label for="newLoadoutPoints" class="block text-[10px] font-bold uppercase tracking-wider text-imperial-amber mb-1">Δ Points</label>
                 <input id="newLoadoutPoints" type="number" placeholder="Δ Points" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
@@ -526,11 +555,14 @@
                 <label for="newLoadoutWounds" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1">Δ Wounds</label>
                 <input id="newLoadoutWounds" type="number" placeholder="Δ Wounds" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
               </div>
-              <div class="col-span-2 sm:col-span-1">
-                <label for="newLoadoutTags" class="block text-[10px] font-bold uppercase tracking-wider text-imperial-muted mb-1">Tags</label>
-                <input id="newLoadoutTags" type="text" placeholder="Tags" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
-              </div>
             </div>
+            <details class="rounded-xl bg-imperial-card/50 border border-imperial-border/80 px-3 py-2">
+              <summary class="text-[11px] font-bold uppercase tracking-wider text-imperial-holo cursor-pointer select-none">Advanced</summary>
+              <div class="pt-2.5">
+                <label for="newLoadoutSharpshooter" class="block text-[10px] font-bold uppercase tracking-wider text-sky-300 mb-1">Δ Sharpshooter</label>
+                <input id="newLoadoutSharpshooter" type="number" value="0" placeholder="0" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-3 py-2 text-sm text-white" />
+              </div>
+            </details>
 
             <!-- Unmistakable Attack Dice Delta Controls -->
             <div class="rounded-xl bg-imperial-card/65 border border-imperial-border/80 p-3 space-y-2.5">
@@ -602,67 +634,77 @@
             </select>
           </div>
 
+          <div>
+            <label for="newLoadoutTags" class="block text-[10px] font-bold uppercase tracking-wider text-imperial-muted mb-1">Tags</label>
+            <input id="newLoadoutTags" type="text" placeholder="Tags (comma-separated)" class="w-full rounded-xl bg-imperial-card border border-imperial-border px-3 py-2 text-sm text-white" />
+          </div>
+
           <button type="button" data-action="add-loadout" class="w-full py-2.5 rounded-xl bg-imperial-holo/90 hover:bg-sky-400 text-slate-950 text-sm font-extrabold transition">Add Loadout</button>
           <div id="loadoutsList" class="space-y-2.5"></div>
         </div>
       </div>
     </section>
 
-    <!-- 4. LEADERBOARDS (#tabLeaderboards) -->
+    <!-- 3. RESULTS (#tabLeaderboards) -->
     <section id="tabLeaderboards" class="hidden space-y-5">
       <div class="flex items-center justify-between gap-3">
         <button type="button" data-home class="px-4 py-2.5 rounded-xl bg-imperial-surface hover:bg-imperial-card border border-imperial-holo/30 text-sm font-bold text-imperial-holo transition whitespace-nowrap shrink-0">← Home</button>
-        <h2 class="text-base sm:text-lg font-extrabold tracking-wide uppercase text-white">Leaderboards</h2>
+        <h2 class="text-base sm:text-lg font-extrabold tracking-wide uppercase text-white">Results</h2>
       </div>
 
       <!-- Briefing & Index Math -->
       <div class="rounded-2xl bg-imperial-surface/95 holo-frame border border-imperial-holo/25 p-4 sm:p-5 space-y-2">
         <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-imperial-holo">Holonet Briefing &amp; Index Math</div>
         <p class="text-xs sm:text-sm text-imperial-text/90 leading-relaxed">
-          Leaderboards normalize durability and firepower by points cost so you can compare cheap corps squads against upgraded heavy cores.
+          Results normalize durability and firepower by points cost. Numeric Cover is reduced by each unit's Sharpshooter (<code class="text-white">effCover = max(0, cover - sharpshooter)</code>) to model cover-adjusted firepower and effective durability.
         </p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-xs text-imperial-muted">
           <div class="rounded-xl bg-imperial-card/70 border border-sky-500/25 p-3">
             <span class="font-bold text-sky-400">Defensive Index:</span>
-            <code class="text-white">W_eff = Wounds / saveChance</code>, <code class="text-white">Def.Idx = (W_eff / Pts) × 100</code>. Higher values mean more effective wounds per point.
+            <code class="text-white">W_eff = Wounds / saveChance</code>, <code class="text-white">Def.Idx = (W_eff / Pts) × 100</code>. With Cover &gt; 0, cover-adjusted durability adds a cover bonus scaled by <code class="text-white">effCover</code>.
           </div>
           <div class="rounded-xl bg-imperial-card/70 border border-rose-500/25 p-3">
             <span class="font-bold text-rose-400">Offensive Index:</span>
-            <code class="text-white">Off.Idx = (H+C / Pts) × 100</code>. Aim rerolls are capped by <code class="text-white">aims × rerollsPerAim</code>, available expected misses, and dice pool size (diminishing returns).
+            <code class="text-white">Off.Idx = (H+C / Pts) × 100</code>. Iterative aims reroll misses per aim; <code class="text-white">effCover</code> attenuates expected hits through cover.
           </div>
         </div>
       </div>
 
-      <!-- Sub-tabs + Aim Filter -->
+      <!-- Sub-tabs + Aim Filter + Cover + 0/1/4 Compare Toggle -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="inline-flex rounded-xl bg-imperial-surface border border-imperial-border p-1">
           <button type="button" data-lb-tab="offensive" id="lbTabOff" class="px-4 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-imperial-crimson text-white transition">Offensive Index</button>
           <button type="button" data-lb-tab="defensive" id="lbTabDef" class="px-4 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider text-imperial-muted hover:text-white transition">Defensive Index</button>
         </div>
 
-        <div class="flex items-center gap-1.5 flex-wrap" id="aimFilterBar" aria-label="Aim Filter">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-imperial-muted mr-1">Aims:</span>
-          <button type="button" data-aim="0" class="aim-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border transition">0</button>
-          <button type="button" data-aim="1" class="aim-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border transition">1</button>
-          <button type="button" data-aim="2" class="aim-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border transition">2</button>
-          <button type="button" data-aim="3" class="aim-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border transition">3</button>
-          <button type="button" data-aim="4" class="aim-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border transition">4</button>
+        <div class="flex flex-wrap items-center gap-2">
+
+
+          <div class="flex items-center gap-1.5 flex-wrap" id="coverFilterBar" aria-label="Cover Filter">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-imperial-holo mr-0.5">Cover:</span>
+            <button type="button" data-cover="0" class="cover-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition">None</button>
+            <button type="button" data-cover="1" class="cover-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition">Light (1)</button>
+            <button type="button" data-cover="2" class="cover-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition">Heavy (2)</button>
+          </div>
+
+
         </div>
       </div>
 
       <div id="lbTagFilterBar" class="flex flex-wrap gap-1.5"></div>
 
-      <!-- Offensive Leaderboard -->
+      <!-- Offensive Results -->
       <div id="lbOffensivePanel" class="rounded-2xl bg-imperial-surface/95 holo-frame border border-rose-500/30 p-5 space-y-3 relative">
         <div class="flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <h3 class="text-base font-extrabold text-white leading-snug">Offensive Index Leaderboard</h3>
+              <h3 class="text-base font-extrabold text-white leading-snug">Offensive Index Results</h3>
               <button type="button" data-action="toggle-off-info" aria-label="Explain Offensive Index" class="w-6 h-6 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-extrabold flex items-center justify-center hover:bg-rose-500/30 transition shrink-0">?</button>
             </div>
           </div>
-          <div class="flex items-center">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="px-2.5 py-1 rounded-lg bg-imperial-card border border-rose-500/30 text-xs font-mono font-bold text-rose-200 whitespace-nowrap shrink-0">H+C / Pts × 100</span>
+            <span id="offCoverStatusBadge" class="hidden px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-xs font-mono font-bold text-sky-200 whitespace-nowrap">Cover-Adj Active</span>
           </div>
         </div>
 
@@ -672,26 +714,187 @@
             <button type="button" data-action="toggle-off-info" class="text-[11px] text-imperial-muted hover:text-white">Close</button>
           </div>
           <p class="text-imperial-muted leading-relaxed">
-            Calculates expected Hits+Crits (H+C) with exact Star Wars: Legion dice probabilities and surge conversions, then applies aim rerolls prioritized Red → Black → White. Rerolls cannot exceed remaining expected misses or pool size.
+            Calculates expected Hits+Crits (H+C) with exact Star Wars: Legion dice probabilities and surge conversions, then runs an iterative aim-reroll loop (Red → Black → White). When Cover &gt; 0, effective cover is reduced by Sharpshooter before attenuating hits.
           </p>
         </div>
 
         <div id="lbOffensiveList" class="space-y-2.5"></div>
       </div>
 
-      <!-- Defensive Leaderboard -->
+      <!-- Defensive Results -->
       <div id="lbDefensivePanel" class="hidden rounded-2xl bg-imperial-surface/95 holo-frame border border-sky-500/30 p-5 space-y-3">
         <div class="flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-base font-extrabold text-white leading-snug">Defensive Index Leaderboard</h3>
+            <h3 class="text-base font-extrabold text-white leading-snug">Defensive Index Results</h3>
           </div>
-          <div class="flex items-center">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="px-2.5 py-1 rounded-lg bg-imperial-card border border-sky-500/30 text-xs font-mono font-bold text-sky-200 whitespace-nowrap shrink-0">W_eff / Pts × 100</span>
+            <span id="defCoverStatusBadge" class="hidden px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-xs font-mono font-bold text-sky-200 whitespace-nowrap">Cover-Adj Active</span>
           </div>
         </div>
         <div id="lbDefensiveList" class="space-y-2.5"></div>
       </div>
     </section>
+    <!-- 4. VERSUS MATCHUP (#tabVersus) -->
+    <section id="tabVersus" class="hidden space-y-6">
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" data-home class="px-4 py-2.5 rounded-xl bg-imperial-surface hover:bg-imperial-card border border-imperial-holo/30 text-sm font-bold text-imperial-holo transition whitespace-nowrap shrink-0">← Home</button>
+        <h2 class="text-base sm:text-lg font-extrabold tracking-wide uppercase text-white">Versus Matchup</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Attacker Setup -->
+        <div class="lg:col-span-5 rounded-2xl bg-imperial-surface/95 holo-frame border border-rose-500/35 p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-rose-400">Incoming Pool</div>
+              <h3 class="text-base font-bold text-white">Attacker</h3>
+            </div>
+            <select id="vsAttackerProfileSelect" class="rounded-xl bg-imperial-card border border-imperial-border px-2.5 py-1.5 text-xs font-semibold text-white max-w-[200px]">
+              <option value="">Custom / Manual</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="rounded-lg bg-rose-950/35 border border-rose-500/40 p-2 space-y-1">
+              <label for="vsAtkRed" class="block text-[10px] font-extrabold text-rose-200 uppercase">Red</label>
+              <input id="vsAtkRed" type="number" min="0" value="4" class="w-full rounded-md bg-imperial-surface border border-imperial-border px-2 py-1 text-sm font-mono font-bold text-white" />
+            </div>
+            <div class="rounded-lg bg-slate-900/75 border border-slate-500/40 p-2 space-y-1">
+              <label for="vsAtkBlack" class="block text-[10px] font-extrabold text-slate-200 uppercase">Black</label>
+              <input id="vsAtkBlack" type="number" min="0" value="2" class="w-full rounded-md bg-imperial-surface border border-imperial-border px-2 py-1 text-sm font-mono font-bold text-white" />
+            </div>
+            <div class="rounded-lg bg-sky-950/30 border border-sky-200/40 p-2 space-y-1">
+              <label for="vsAtkWhite" class="block text-[10px] font-extrabold text-sky-100 uppercase">White</label>
+              <input id="vsAtkWhite" type="number" min="0" value="0" class="w-full rounded-md bg-imperial-surface border border-imperial-border px-2 py-1 text-sm font-mono font-bold text-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="vsAtkAims" class="block text-[10px] font-bold uppercase text-imperial-amber mb-1">Aims</label>
+              <select id="vsAtkAims" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-mono font-bold text-white">
+                <option value="0">0</option>
+                <option value="1" selected>1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </div>
+            <div>
+              <label for="vsAtkSurge" class="block text-[10px] font-bold uppercase text-imperial-muted mb-1">Atk Surge</label>
+              <select id="vsAtkSurge" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-semibold text-white">
+                <option value="none">None</option>
+                <option value="surge">→ Hit</option>
+                <option value="crit">→ Crit</option>
+              </select>
+            </div>
+            <div>
+              <label for="vsAtkSharpshooter" class="block text-[10px] font-bold uppercase text-sky-300 mb-1">Sharpshooter</label>
+              <input id="vsAtkSharpshooter" type="number" min="0" value="0" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-mono font-bold text-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="vsAtkPierce" class="block text-[10px] font-bold uppercase text-rose-300 mb-1">Pierce</label>
+              <input id="vsAtkPierce" type="number" min="0" value="0" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-mono font-bold text-white" />
+            </div>
+            <div>
+              <label for="vsAtkRerollsPerAim" class="block text-[10px] font-bold uppercase text-imperial-holo mb-1">Rerolls / Aim</label>
+              <input id="vsAtkRerollsPerAim" type="number" min="0" value="2" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-mono font-bold text-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Defender Setup -->
+        <div class="lg:col-span-5 rounded-2xl bg-imperial-surface/95 holo-frame border border-sky-500/35 p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-sky-400">Target Pool</div>
+              <h3 class="text-base font-bold text-white">Defender</h3>
+            </div>
+            <select id="vsDefenderProfileSelect" class="rounded-xl bg-imperial-card border border-imperial-border px-2.5 py-1.5 text-xs font-semibold text-white max-w-[200px]">
+              <option value="">Custom / Manual</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="vsDefPoints" class="block text-[10px] font-bold uppercase text-imperial-amber mb-1">Points</label>
+              <input id="vsDefPoints" type="number" min="1" value="60" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-mono font-bold text-white" />
+            </div>
+            <div>
+              <label for="vsDefWounds" class="block text-[10px] font-bold uppercase text-emerald-300 mb-1">Wounds</label>
+              <input id="vsDefWounds" type="number" min="1" value="6" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-mono font-bold text-white" />
+            </div>
+            <div>
+              <label for="vsDefDodges" class="block text-[10px] font-bold uppercase text-amber-200 mb-1">Dodges</label>
+              <input id="vsDefDodges" type="number" min="0" value="0" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-mono font-bold text-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="vsDefDie" class="block text-[10px] font-bold uppercase text-imperial-muted mb-1">Save Die</label>
+              <select id="vsDefDie" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-semibold text-white">
+                <option value="white">White</option>
+                <option value="red">Red</option>
+              </select>
+            </div>
+            <div>
+              <label for="vsDefSurge" class="block text-[10px] font-bold uppercase text-imperial-muted mb-1">Def Surge</label>
+              <select id="vsDefSurge" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-semibold text-white">
+                <option value="none">None</option>
+                <option value="surge">→ Save</option>
+              </select>
+            </div>
+            <div>
+              <label for="vsDefCover" class="block text-[10px] font-bold uppercase text-sky-300 mb-1">Cover</label>
+              <select id="vsDefCover" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-semibold text-white">
+                <option value="0">None (0)</option>
+                <option value="1">Light (1)</option>
+                <option value="2">Heavy (2)</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-imperial-card/80 border border-imperial-border cursor-pointer">
+            <span class="text-xs font-semibold text-white">Low Profile <span class="block text-[10px] font-normal text-imperial-muted">If ≥1 cover die, -1 die &amp; +1 Block to Cover Pool</span></span>
+            <input id="vsDefLowProfile" type="checkbox" class="accent-sky-400 w-4 h-4 rounded" />
+          </label>
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-imperial-card/80 border border-imperial-border cursor-pointer">
+            <span class="text-xs font-semibold text-white">Hit the Dirt (Exhaust · 3 pts) <span class="block text-[10px] font-normal text-imperial-muted">White save → Red defense dice in Cover Pool for this ranged attack</span></span>
+            <input id="vsDefHitTheDirt" type="checkbox" class="accent-rose-400 w-4 h-4 rounded" />
+          </label>
+        </div>
+
+        <!-- Matchup Readout -->
+        <div class="lg:col-span-2 rounded-2xl bg-imperial-surface/95 holo-frame border border-imperial-holo/35 p-5 space-y-3">
+          <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-imperial-holo">Outcome</div>
+          <div class="rounded-xl bg-imperial-card/85 border border-imperial-border p-3">
+            <div class="text-[10px] text-imperial-muted uppercase">Expected Wounds</div>
+            <div id="vsOutWounds" class="text-2xl font-extrabold text-rose-400 font-mono">0.00</div>
+          </div>
+          <div class="rounded-xl bg-imperial-card/85 border border-imperial-border p-3">
+            <div class="text-[10px] text-imperial-muted uppercase">Attacks to Kill</div>
+            <div id="vsOutAtkToKill" class="text-xl font-extrabold text-white font-mono">—</div>
+          </div>
+          <div class="rounded-xl bg-imperial-card/85 border border-imperial-border p-3 space-y-1 text-[11px] font-mono">
+            <div class="flex justify-between"><span class="text-imperial-muted">Raw H+C</span><span id="vsOutRawHC" class="text-white">0.00</span></div>
+            <div class="flex justify-between"><span class="text-imperial-muted">Expected Crits</span><span id="vsOutCrits" class="text-amber-300">0.00</span></div>
+            <div class="flex justify-between"><span class="text-imperial-muted">After Cover</span><span id="vsOutAfterCover" class="text-white">0.00</span></div>
+            <div class="flex justify-between"><span class="text-imperial-muted">Dodged Hits</span><span id="vsOutDodged" class="text-amber-300">0.00</span></div>
+            <div class="flex justify-between"><span class="text-imperial-muted">Cover Dice</span><span id="vsOutCoverDice" class="text-sky-300">0</span></div>
+            <div class="flex justify-between"><span class="text-imperial-muted">LP Blocks</span><span id="vsOutLpBlocks" class="text-sky-200">0.00</span></div>
+            <div class="flex justify-between"><span class="text-imperial-muted">Save Die Used</span><span id="vsOutSaveDie" class="text-rose-200">white</span></div>
+            <div class="flex justify-between"><span class="text-imperial-muted">Saves (net)</span><span id="vsOutSaves" class="text-emerald-300">0.00</span></div>
+            <div class="flex justify-between"><span class="text-imperial-muted">Dmg / 100pt</span><span id="vsOutDmgPer100" class="text-rose-300">0.00</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <script>
@@ -701,9 +904,9 @@
       const STORAGE_KEY = 'sw_legion_modular_v2';
       const DICE = {
         atk: {
-          red: { hit: 6 / 8, crit: 1 / 8, surge: 1 / 8 },
-          black: { hit: 4 / 8, crit: 1 / 8, surge: 1 / 8 },
-          white: { hit: 2 / 8, crit: 1 / 8, surge: 1 / 8 },
+          red: { hit: 5 / 8, crit: 1 / 8, surge: 1 / 8 },
+          black: { hit: 3 / 8, crit: 1 / 8, surge: 1 / 8 },
+          white: { hit: 1 / 8, crit: 1 / 8, surge: 1 / 8 },
         },
         def: {
           red: { save: 3 / 6, surge: 1 / 6 },
@@ -729,6 +932,9 @@
         loadoutUnitFilter: 'all',
         lbSubTab: 'offensive',
         lbAims: 0,
+        lbCover: 0,
+        rowAimOverrides: {}, // { [profileId]: 'auto' | 0 | 1 | 2 | 3 | 4 }
+        expandedModifierRows: {}, // { [profileId]: boolean }
         lbTag: 'ALL',
         offInfoOpen: false,
         editing: null,
@@ -800,6 +1006,7 @@
         const white = num(lo.white, 0);
         const wounds = num(lo.wounds, 0);
         const pts = num(lo.points, 0);
+        const ss = num(lo.sharpshooter, 0);
 
         if (red !== 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-rose-500/20 border border-rose-400/40 text-rose-200">${formatSignedDelta(red, 'R')}</span>`);
         if (black !== 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-slate-500/25 border border-slate-400/40 text-slate-200">${formatSignedDelta(black, 'B')}</span>`);
@@ -808,6 +1015,7 @@
           const wTone = wounds > 0 ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-200' : 'bg-amber-500/15 border-amber-400/35 text-amber-200';
           pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold border ${wTone}">${formatSignedDelta(wounds, 'Wounds')}</span>`);
         }
+        if (ss !== 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-sky-500/15 border border-sky-400/35 text-sky-200">${formatSignedDelta(ss, ' SS')}</span>`);
         if (pts !== 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-amber-500/15 border border-amber-400/35 text-amber-200">${formatSignedDelta(pts, 'pts')}</span>`);
         if (!pills.length) pills.push('<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-imperial-surface/80 border border-imperial-border/70 text-imperial-muted">No Δ dice</span>');
         return pills.join('');
@@ -852,10 +1060,15 @@
         return Math.min(1, Math.max(0.05, d.save + surgeVal));
       }
 
-      function computeComposedMetrics(profile, aims = 0) {
+      function computeComposedMetrics(profile, aims = 0, cover = 0) {
         const unit = state.baseUnits.find((u) => u.id === profile.baseUnitId);
         if (!unit) {
-          return { points: 0, wounds: 0, wEff: 0, defIdx: 0, ptsWeff: 0, hc: 0, offIdx: 0, ptsHC: 0, saveChance: 0, diceLabel: '0R 0B 0W', rerollsUsed: 0, rerollBudget: 0, missesLeft: 0 };
+          return {
+            points: 0, wounds: 0, sharpshooter: 0, effectiveCover: 0,
+            wEff: 0, defIdx: 0, ptsWeff: 0, coverAdjWEff: 0, coverAdjDefIdx: 0,
+            hc: 0, offIdx: 0, ptsHC: 0, coverAdjHC: 0, coverAdjOffIdx: 0,
+            saveChance: 0, diceLabel: '0R 0B 0W', rerollsUsed: 0, rerollBudget: 0, missesLeft: 0, remainingNonHits: 0,
+          };
         }
 
         const linkedLoadouts = (profile.loadoutIds || [])
@@ -867,6 +1080,7 @@
         let red = Math.max(0, num(unit.red, 0));
         let black = Math.max(0, num(unit.black, 0));
         let white = Math.max(0, num(unit.white, 0));
+        let sharpshooter = Math.max(0, num(unit.sharpshooter, 0));
         let defDie = unit.defDie || 'white';
         let defSurge = unit.defSurge || 'none';
         let atkSurge = unit.atkSurge || 'none';
@@ -877,6 +1091,7 @@
           red = Math.max(0, red + num(lo.red, 0));
           black = Math.max(0, black + num(lo.black, 0));
           white = Math.max(0, white + num(lo.white, 0));
+          sharpshooter = Math.max(0, sharpshooter + num(lo.sharpshooter, 0));
           if (lo.inheritDefense === false) {
             defDie = lo.defDie || defDie;
             defSurge = lo.defSurge || defSurge;
@@ -891,6 +1106,13 @@
         const wEff = wounds / saveChance;
         const defIdx = (wEff / points) * 100;
         const ptsWeff = wEff > 0 ? points / wEff : 0;
+
+        const coverVal = Math.max(0, num(cover, 0));
+        const effectiveCover = Math.max(0, coverVal - sharpshooter);
+
+        // Cover-adjusted defensive metric: each level of effective cover adds 15% effective durability
+        const coverAdjWEff = wEff * (1 + 0.15 * effectiveCover);
+        const coverAdjDefIdx = (coverAdjWEff / points) * 100;
 
         const pools = [
           { key: 'red', count: red, cfg: DICE.atk.red },
@@ -938,12 +1160,19 @@
         const offIdx = (hc / points) * 100;
         const ptsHC = hc > 0 ? points / hc : 0;
         const remainingNonHits = Math.max(0, totalDice - hc);
-        const rerollableLeft = remainingNonHits;
+
+        // Cover-adjusted offensive metric: each effective cover level reduces hits through cover by 15% (floored at 25%)
+        const coverFactor = Math.max(0.25, 1 - 0.15 * effectiveCover);
+        const coverAdjHC = hc * coverFactor;
+        const coverAdjOffIdx = (coverAdjHC / points) * 100;
 
         return {
-          points, wounds, wEff, defIdx, ptsWeff, hc, offIdx, ptsHC, saveChance,
+          points, wounds, sharpshooter, effectiveCover,
+          wEff, defIdx, ptsWeff, coverAdjWEff, coverAdjDefIdx,
+          hc, offIdx, ptsHC, coverAdjHC, coverAdjOffIdx,
+          saveChance,
           diceLabel: `${red}R ${black}B ${white}W`,
-          rerollsUsed, rerollBudget, missesLeft: remainingNonHits, remainingNonHits, rerollableLeft,
+          rerollsUsed, rerollBudget, missesLeft: remainingNonHits, remainingNonHits,
         };
       }
 
@@ -957,6 +1186,7 @@
         const map = {
           home: 'tabHome',
           calculator: 'tabCalculator',
+          versus: 'tabVersus',
           units: 'tabUnits',
           leaderboards: 'tabLeaderboards',
         };
@@ -969,6 +1199,8 @@
         if (target === 'calculator') {
           renderBuilderControls();
           renderProfilesTable();
+        } else if (target === 'versus') {
+          renderVersusTab();
         } else if (target === 'units') {
           renderUnitsSection();
         } else if (target === 'leaderboards') {
@@ -1036,12 +1268,12 @@
           baseUnitId: ui.selectedBaseUnitId,
           loadoutIds: ui.selectedLoadoutIds,
         };
-        const m = computeComposedMetrics(draftProfile, 0);
+        const m = computeComposedMetrics(draftProfile, 0, 0);
 
         document.getElementById('previewTitle').textContent = (nameInput && nameInput.value.trim()) || (unit ? unit.name : 'Blank Slate');
         document.getElementById('previewSubtitle').textContent = unit
-          ? `${m.points} pts · ${m.wounds} Wounds · ${unit.rerollsPerAim ?? 2} rerolls/aim`
-          : '0 pts · 0 Wounds · 0 rerolls/aim';
+          ? `${m.points} pts · ${m.wounds} Wounds · ${unit.rerollsPerAim ?? 2} rerolls/aim · SS ${m.sharpshooter}`
+          : '0 pts · 0 Wounds · 0 rerolls/aim · SS 0';
         document.getElementById('previewSaveLabel').textContent = unit ? `${(m.saveChance * 100).toFixed(1)}% save` : '—';
         document.getElementById('previewWeff').textContent = m.wEff.toFixed(2);
         document.getElementById('previewDefIdx').textContent = m.defIdx.toFixed(2);
@@ -1064,7 +1296,7 @@
         }
 
         tbody.innerHTML = state.composedProfiles.map((p) => {
-          const m = computeComposedMetrics(p, 0);
+          const m = computeComposedMetrics(p, 0, 0);
           return `
             <tr class="hover:bg-imperial-card/50">
               <td class="px-3 py-2.5 font-semibold text-white">${p.name}</td>
@@ -1111,7 +1343,7 @@
                 <div class="min-w-0 space-y-1.5">
                   <div class="font-bold text-sm text-white">${u.name}</div>
                   <div class="flex flex-wrap items-center gap-1.5">${formatUnitDicePills(u)}</div>
-                  <div class="text-[11px] text-imperial-muted">${u.points} pts · ${u.wounds}W · ${u.rerollsPerAim ?? 2} rerolls/aim · ${u.defDie} save</div>
+                  <div class="text-[11px] text-imperial-muted">${u.points} pts · ${u.wounds}W · ${u.rerollsPerAim ?? 2} rerolls/aim · SS ${num(u.sharpshooter, 0)} · ${u.defDie} save</div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button type="button" data-edit-unit="${u.id}" class="px-2.5 py-1 rounded-lg bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-semibold text-white">Edit</button>
@@ -1161,10 +1393,21 @@
           defBtn.className = `px-4 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider transition ${!isOff ? 'bg-sky-600 text-white' : 'text-imperial-muted hover:text-white'}`;
         }
 
+        const coverVal = Math.max(0, num(ui.lbCover, 0));
+        document.querySelectorAll('.cover-btn').forEach((btn) => {
+          const val = Number(btn.dataset.cover);
+          const active = val === coverVal;
+          btn.className = `cover-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition ${active ? 'bg-imperial-holo text-slate-950 border-sky-300' : 'bg-imperial-surface text-imperial-muted border-imperial-border hover:text-white'}`;
+        });
+
+
+        document.getElementById('offCoverStatusBadge')?.classList.toggle('hidden', coverVal <= 0);
+        document.getElementById('defCoverStatusBadge')?.classList.toggle('hidden', coverVal <= 0);
+
         document.querySelectorAll('.aim-btn').forEach((btn) => {
           const val = Number(btn.dataset.aim);
           const active = val === ui.lbAims;
-          btn.className = `aim-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border transition ${active ? 'bg-imperial-amber text-slate-950 border-amber-300' : 'bg-imperial-surface text-imperial-muted border-imperial-border hover:text-white'}`;
+          btn.className = `aim-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition ${active ? 'bg-imperial-amber text-slate-950 border-amber-300' : 'bg-imperial-surface text-imperial-muted border-imperial-border hover:text-white'}`;
         });
 
         const allTags = Array.from(new Set(state.composedProfiles.flatMap((p) => p.tags || [])));
@@ -1181,55 +1424,285 @@
         const profiles = state.composedProfiles.filter((p) => ui.lbTag === 'ALL' || (p.tags || []).includes(ui.lbTag));
 
         if (!profiles.length) {
-          const emptyCard = '<div class="p-6 rounded-xl bg-imperial-card/60 border border-imperial-border text-center text-xs text-imperial-muted">No profiles in this leaderboard yet. Add units and save composed profiles in Calculator &amp; Builder.</div>';
+          const emptyCard = '<div class="p-6 rounded-xl bg-imperial-card/60 border border-imperial-border text-center text-xs text-imperial-muted">No profiles in these results yet. Add units and save composed profiles in Calculator &amp; Builder.</div>';
           document.getElementById('lbOffensiveList').innerHTML = emptyCard;
           document.getElementById('lbDefensiveList').innerHTML = emptyCard;
           return;
         }
 
         const offRows = profiles
-          .map((p) => ({ p, m: computeComposedMetrics(p, ui.lbAims) }))
-          .sort((a, b) => b.m.offIdx - a.m.offIdx);
+          .map((p) => {
+            const override = ui.rowAimOverrides[p.id];
+            const effectiveAims = override !== undefined && override !== 'auto' ? Number(override) : ui.lbAims;
+            const m = computeComposedMetrics(p, effectiveAims, coverVal);
+            const m0 = computeComposedMetrics(p, 0, coverVal);
+            const scoreNow = coverVal > 0 ? m.coverAdjOffIdx : m.offIdx;
+            const score0 = coverVal > 0 ? m0.coverAdjOffIdx : m0.offIdx;
+            const gainPct = score0 > 0 ? ((scoreNow - score0) / score0) * 100 : 0;
 
-        document.getElementById('lbOffensiveList').innerHTML = offRows.map((row, i) => `
-          <div class="lb-row p-3.5 rounded-xl bg-imperial-card/85 border border-imperial-border flex items-center justify-between gap-3">
-            <div class="min-w-0 space-y-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-mono font-extrabold text-imperial-muted">#${i + 1}</span>
-                <span class="lb-name font-bold text-sm text-white">${row.p.name}</span>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/20 border border-rose-400/40 text-rose-200">H+C: ${row.m.hc.toFixed(2)}</span>
+            return { p, override: override || 'auto', effectiveAims, m, scoreNow, gainPct };
+          })
+          .sort((a, b) => b.scoreNow - a.scoreNow);
+
+        document.getElementById('lbOffensiveList').innerHTML = offRows.map((row, i) => {
+          const gainTone = row.gainPct > 0.05
+            ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-200'
+            : 'bg-slate-700/40 border-slate-600/50 text-imperial-muted';
+          const gainLabel = `${row.gainPct >= 0 ? '+' : ''}${row.gainPct.toFixed(0)}% vs 0A`;
+          const hcDisplay = coverVal > 0 ? row.m.coverAdjHC.toFixed(2) : row.m.hc.toFixed(2);
+          const coverNote = coverVal > 0
+            ? ` · Cover ${coverVal}→${row.m.effectiveCover} (SS ${row.m.sharpshooter})`
+            : (row.m.sharpshooter > 0 ? ` · SS ${row.m.sharpshooter}` : '');
+          const isModOpen = !!ui.expandedModifierRows[row.p.id];
+          const modSummary = row.override === 'auto' ? `Auto (${ui.lbAims}A)` : `${row.override}A`;
+          const modDropdown = `
+            <div class="pt-1 flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-toggle-modifiers="${row.p.id}" aria-expanded="${isModOpen}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-imperial-surface hover:bg-slate-800 border border-imperial-border text-[11px] font-bold text-imperial-holo transition">
+                <span>Modifiers</span>
+                <span class="text-[10px] font-mono text-imperial-amber">${modSummary}</span>
+                <span class="text-[10px] text-imperial-muted">${isModOpen ? '▴' : '▾'}</span>
+              </button>
+              <button type="button" data-duplicate-profile="${row.p.id}" data-dup-aims="${row.effectiveAims}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-imperial-surface hover:bg-slate-800 border border-imperial-border text-[11px] font-bold text-imperial-amber transition" title="Duplicate this profile and open its modifiers">
+                <span>Duplicate</span>
+              </button>
+              <button type="button" data-remove-result-profile="${row.p.id}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-800/60 text-[11px] font-bold text-rose-200 transition" title="Remove this profile">
+                <span>Remove</span>
+              </button>
+              <div class="${isModOpen ? 'mt-2' : 'hidden'} p-2.5 rounded-xl bg-imperial-surface/95 border border-imperial-border/90 space-y-2">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-imperial-muted">Aims</span>
+                    <button type="button" data-row-aim-profile="${row.p.id}" data-row-aim-val="auto" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border transition ${row.override === 'auto' ? 'bg-imperial-amber text-slate-950 border-amber-300' : 'bg-imperial-card text-imperial-muted border-imperial-border hover:text-white'}">Auto (${ui.lbAims})</button>
+                  </div>
+                  <div class="flex items-center gap-1 flex-wrap" role="group" aria-label="Aim override for ${row.p.name}">
+                    ${[0, 1, 2, 3, 4].map((n) => {
+                      const active = row.override === String(n);
+                      return `<button type="button" data-row-aim-profile="${row.p.id}" data-row-aim-val="${n}" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-extrabold border transition ${active ? 'bg-imperial-amber text-slate-950 border-amber-300' : 'bg-imperial-card text-imperial-muted border-imperial-border hover:text-white'}">${n}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-imperial-border/60 text-[10px] font-mono text-slate-500">
+                  <div class="px-2 py-1 rounded bg-imperial-card/40 border border-dashed border-slate-700">Pierce · Soon</div>
+                  <div class="px-2 py-1 rounded bg-imperial-card/40 border border-dashed border-slate-700">Danger Sense · Soon</div>
+                </div>
               </div>
-              <div class="text-[11px] text-imperial-muted font-mono">
-                ${row.m.points} pts · ${row.m.diceLabel} · Rerolls ${row.m.rerollsUsed.toFixed(1)}/${row.m.rerollBudget} · ${row.m.remainingNonHits.toFixed(1)} non-hits left
+            </div>`;
+
+          return `
+            <div class="lb-row p-3.5 rounded-xl bg-imperial-card/85 border border-imperial-border flex items-start justify-between gap-3">
+              <div class="min-w-0 space-y-1 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-mono font-extrabold text-imperial-muted">#${i + 1}</span>
+                  <span class="lb-name font-bold text-sm text-white">${row.p.name}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/20 border border-rose-400/40 text-rose-200">${coverVal > 0 ? 'Adj H+C' : 'H+C'}: ${hcDisplay}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${gainTone}">${gainLabel}</span>
+                </div>
+                <div class="text-[11px] text-imperial-muted font-mono">
+                  ${row.m.points} pts · ${row.m.diceLabel} · ${row.effectiveAims}A · Rerolls ${row.m.rerollsUsed.toFixed(1)}/${row.m.rerollBudget} · ${row.m.remainingNonHits.toFixed(1)} non-hits left${coverNote}
+                </div>
+                ${modDropdown}
               </div>
-            </div>
-            <div class="lb-score text-right shrink-0">
-              <div class="text-lg font-extrabold text-rose-400">${row.m.offIdx.toFixed(2)}</div>
-              <div class="text-[10px] uppercase text-imperial-muted">Off.Idx</div>
-            </div>
-          </div>`).join('');
+              <div class="lb-score text-right shrink-0">
+                <div class="text-lg font-extrabold text-rose-400">${row.scoreNow.toFixed(2)}</div>
+                <div class="text-[10px] uppercase text-imperial-muted">${coverVal > 0 ? 'Adj Off.Idx' : 'Off.Idx'}</div>
+              </div>
+            </div>`;
+        }).join('');
 
         const defRows = profiles
-          .map((p) => ({ p, m: computeComposedMetrics(p, ui.lbAims) }))
-          .sort((a, b) => b.m.defIdx - a.m.defIdx);
+          .map((p) => {
+            const m = computeComposedMetrics(p, ui.lbAims, coverVal);
+            const score = coverVal > 0 ? m.coverAdjDefIdx : m.defIdx;
+            return { p, m, score };
+          })
+          .sort((a, b) => b.score - a.score);
 
-        document.getElementById('lbDefensiveList').innerHTML = defRows.map((row, i) => `
-          <div class="lb-row p-3.5 rounded-xl bg-imperial-card/85 border border-imperial-border flex items-center justify-between gap-3">
-            <div class="min-w-0 space-y-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-mono font-extrabold text-imperial-muted">#${i + 1}</span>
-                <span class="lb-name font-bold text-sm text-white">${row.p.name}</span>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-500/15 border border-sky-400/35 text-sky-200">W_eff: ${row.m.wEff.toFixed(2)}</span>
+        document.getElementById('lbDefensiveList').innerHTML = defRows.map((row, i) => {
+          const wEffDisplay = coverVal > 0 ? row.m.coverAdjWEff.toFixed(2) : row.m.wEff.toFixed(2);
+          const coverNote = coverVal > 0
+            ? ` · Cover ${coverVal}→${row.m.effectiveCover} (SS ${row.m.sharpshooter})`
+            : (row.m.sharpshooter > 0 ? ` · SS ${row.m.sharpshooter}` : '');
+
+          const isDefModOpen = !!ui.expandedModifierRows[row.p.id];
+          const defModSummary = (ui.rowAimOverrides[row.p.id] ?? 'auto') === 'auto' ? `Auto (${ui.lbAims}A)` : `${ui.rowAimOverrides[row.p.id]}A`;
+          const defModDropdown = `
+            <div class="pt-1 flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-toggle-modifiers="${row.p.id}" aria-expanded="${isDefModOpen}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-imperial-surface hover:bg-slate-800 border border-imperial-border text-[11px] font-bold text-imperial-holo transition">
+                <span>Modifiers</span>
+                <span class="text-[10px] text-imperial-muted">${isDefModOpen ? '▴' : '▾'}</span>
+              </button>
+              <button type="button" data-duplicate-profile="${row.p.id}" data-dup-aims="${ui.lbAims}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-imperial-surface hover:bg-slate-800 border border-imperial-border text-[11px] font-bold text-imperial-amber transition" title="Duplicate this profile">
+                <span>Duplicate</span>
+              </button>
+              <button type="button" data-remove-result-profile="${row.p.id}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-800/60 text-[11px] font-bold text-rose-200 transition" title="Remove this profile">
+                <span>Remove</span>
+              </button>
+              <div class="${isDefModOpen ? 'mt-2' : 'hidden'} p-2.5 rounded-xl bg-imperial-surface/95 border border-imperial-border/90 space-y-2">
+
+                <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-imperial-border/60 text-[10px] font-mono text-slate-500">
+                  <div class="px-2 py-1 rounded bg-imperial-card/40 border border-dashed border-slate-700">Pierce · Soon</div>
+                  <div class="px-2 py-1 rounded bg-imperial-card/40 border border-dashed border-slate-700">Danger Sense · Soon</div>
+                </div>
               </div>
-              <div class="text-[11px] text-imperial-muted font-mono">
-                ${row.m.points} pts · ${row.m.wounds}W · ${(row.m.saveChance * 100).toFixed(1)}% save
+            </div>`;
+
+          return `
+            <div class="lb-row p-3.5 rounded-xl bg-imperial-card/85 border border-imperial-border flex items-start justify-between gap-3">
+              <div class="min-w-0 space-y-1 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-mono font-extrabold text-imperial-muted">#${i + 1}</span>
+                  <span class="lb-name font-bold text-sm text-white">${row.p.name}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-500/15 border border-sky-400/35 text-sky-200">${coverVal > 0 ? 'Adj W_eff' : 'W_eff'}: ${wEffDisplay}</span>
+                </div>
+                <div class="text-[11px] text-imperial-muted font-mono">
+                  ${row.m.points} pts · ${row.m.wounds}W · ${(row.m.saveChance * 100).toFixed(1)}% save${coverNote}
+                </div>
+                ${defModDropdown}
               </div>
-            </div>
-            <div class="lb-score text-right shrink-0">
-              <div class="text-lg font-extrabold text-sky-400">${row.m.defIdx.toFixed(2)}</div>
-              <div class="text-[10px] uppercase text-imperial-muted">Def.Idx</div>
-            </div>
-          </div>`).join('');
+              <div class="lb-score text-right shrink-0">
+                <div class="text-lg font-extrabold text-sky-400">${row.score.toFixed(2)}</div>
+                <div class="text-[10px] uppercase text-imperial-muted">${coverVal > 0 ? 'Adj Def.Idx' : 'Def.Idx'}</div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      function computeVersusMatchup(atk, def) {
+        const red = Math.max(0, num(atk.red, 0));
+        const black = Math.max(0, num(atk.black, 0));
+        const white = Math.max(0, num(atk.white, 0));
+        const aims = Math.max(0, num(atk.aims, 0));
+        const rerollsPerAim = Math.max(0, num(atk.rerollsPerAim, 2));
+        const atkSurge = atk.atkSurge || 'none';
+        const sharpshooter = Math.max(0, num(atk.sharpshooter, 0));
+        const pierce = Math.max(0, num(atk.pierce, 0));
+
+        const pools = [
+          { count: red, cfg: DICE.atk.red },
+          { count: black, cfg: DICE.atk.black },
+          { count: white, cfg: DICE.atk.white },
+        ];
+        const totalDice = red + black + white;
+        const baseSucc = (cfg) => cfg.hit + cfg.crit + (atkSurge === 'surge' || atkSurge === 'crit' ? cfg.surge : 0);
+
+        const critPerDie = (cfg) => cfg.crit + (atkSurge === 'crit' ? cfg.surge : 0);
+        let baseHC = 0;
+        let baseCrits = 0;
+        const poolState = pools.map((p) => {
+          const pSucc = Math.min(1, baseSucc(p.cfg));
+          const pCrit = Math.min(pSucc, critPerDie(p.cfg));
+          baseHC += p.count * pSucc;
+          baseCrits += p.count * pCrit;
+          return { pSucc, pCrit, misses: p.count * (1 - pSucc) };
+        });
+
+        let bonusHC = 0;
+        let bonusCrits = 0;
+        for (let a = 0; a < aims; a++) {
+          let left = rerollsPerAim;
+          for (const p of poolState) {
+            if (left <= 0 || p.misses <= 0) continue;
+            const used = Math.min(left, p.misses);
+            const gained = used * p.pSucc;
+            bonusHC += gained;
+            bonusCrits += used * p.pCrit;
+            p.misses = Math.max(0, p.misses - gained);
+            left -= used;
+          }
+        }
+        const rawHC = Math.min(totalDice, baseHC + bonusHC);
+        const expectedCrits = Math.min(rawHC, baseCrits + bonusCrits);
+
+        const cover = Math.max(0, num(def.cover, 0));
+        const effCover = Math.max(0, cover - sharpshooter);
+        const coverFactor = Math.max(0.25, 1 - 0.15 * effCover);
+        const hitsOnly = Math.max(0, rawHC - expectedCrits);
+        const afterCover = expectedCrits + (hitsOnly * coverFactor);
+
+        const dodges = Math.max(0, num(def.dodges, 0));
+        const dodgedHits = Math.min(hitsOnly * coverFactor, dodges);
+        const activePierce = Math.max(0, pierce - dodgedHits);
+        const remainingHits = Math.max(0, afterCover - dodgedHits);
+
+        const baseDefDie = def.defDie || 'white';
+        const hitTheDirt = !!def.hitTheDirt && baseDefDie === 'white';
+        const defDie = hitTheDirt ? 'red' : baseDefDie;
+        const defSurge = def.defSurge || 'none';
+        const saveChance = getSaveChance(defDie, defSurge);
+        const coverDice = Math.round(remainingHits);
+        const lowProfile = !!def.lowProfile;
+
+        let lpBlocks = 0;
+        let rolledSaves = 0;
+        if (coverDice >= 1 && lowProfile) {
+          lpBlocks = 1;
+          rolledSaves = Math.max(0, coverDice - 1) * saveChance;
+        } else {
+          rolledSaves = coverDice * saveChance;
+        }
+        const totalBlocks = Math.min(remainingHits, rolledSaves + lpBlocks);
+        const effectiveBlocks = Math.max(0, totalBlocks - activePierce);
+        const woundsTaken = Math.max(0, remainingHits - effectiveBlocks);
+
+        const defWounds = Math.max(1, num(def.wounds, 1));
+        const defPoints = Math.max(1, num(def.points, 1));
+        const attacksToKill = woundsTaken > 0 ? defWounds / woundsTaken : Infinity;
+        const dmgPer100 = (woundsTaken / defPoints) * 100;
+
+        return {
+          rawHC, expectedCrits, afterCover, dodgedHits, coverDice, lpBlocks, defDie, hitTheDirt,
+          saves: effectiveBlocks, woundsTaken, attacksToKill, dmgPer100,
+        };
+      }
+
+      function populateVersusProfileSelects() {
+        const atkSel = document.getElementById('vsAttackerProfileSelect');
+        const defSel = document.getElementById('vsDefenderProfileSelect');
+        if (!atkSel || !defSel) return;
+        const prevAtk = atkSel.value;
+        const prevDef = defSel.value;
+        const opts = '<option value="">Custom / Manual</option>' +
+          state.composedProfiles.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+        atkSel.innerHTML = opts;
+        defSel.innerHTML = opts;
+        if (prevAtk && state.composedProfiles.some((p) => p.id === prevAtk)) atkSel.value = prevAtk;
+        if (prevDef && state.composedProfiles.some((p) => p.id === prevDef)) defSel.value = prevDef;
+      }
+
+      function renderVersusTab() {
+        populateVersusProfileSelects();
+        const atk = {
+          red: num(document.getElementById('vsAtkRed')?.value, 0),
+          black: num(document.getElementById('vsAtkBlack')?.value, 0),
+          white: num(document.getElementById('vsAtkWhite')?.value, 0),
+          aims: num(document.getElementById('vsAtkAims')?.value, 0),
+          atkSurge: document.getElementById('vsAtkSurge')?.value || 'none',
+          sharpshooter: num(document.getElementById('vsAtkSharpshooter')?.value, 0),
+          pierce: num(document.getElementById('vsAtkPierce')?.value, 0),
+          rerollsPerAim: num(document.getElementById('vsAtkRerollsPerAim')?.value, 2),
+        };
+        const def = {
+          points: num(document.getElementById('vsDefPoints')?.value, 60),
+          wounds: num(document.getElementById('vsDefWounds')?.value, 6),
+          dodges: num(document.getElementById('vsDefDodges')?.value, 0),
+          defDie: document.getElementById('vsDefDie')?.value || 'white',
+          defSurge: document.getElementById('vsDefSurge')?.value || 'none',
+          cover: num(document.getElementById('vsDefCover')?.value, 0),
+          lowProfile: !!document.getElementById('vsDefLowProfile')?.checked,
+          hitTheDirt: !!document.getElementById('vsDefHitTheDirt')?.checked,
+        };
+        const res = computeVersusMatchup(atk, def);
+        document.getElementById('vsOutWounds').textContent = res.woundsTaken.toFixed(2);
+        document.getElementById('vsOutAtkToKill').textContent = Number.isFinite(res.attacksToKill) ? res.attacksToKill.toFixed(2) : '∞';
+        document.getElementById('vsOutRawHC').textContent = res.rawHC.toFixed(2);
+        document.getElementById('vsOutCrits').textContent = res.expectedCrits.toFixed(2);
+        document.getElementById('vsOutAfterCover').textContent = res.afterCover.toFixed(2);
+        document.getElementById('vsOutDodged').textContent = res.dodgedHits.toFixed(2);
+        document.getElementById('vsOutCoverDice').textContent = String(res.coverDice);
+        document.getElementById('vsOutLpBlocks').textContent = res.lpBlocks.toFixed(2);
+        document.getElementById('vsOutSaveDie').textContent = res.hitTheDirt ? 'red (HtD)' : res.defDie;
+        document.getElementById('vsOutSaves').textContent = res.saves.toFixed(2);
+        document.getElementById('vsOutDmgPer100').textContent = res.dmgPer100.toFixed(2);
       }
 
       function openEditModal(kind, id) {
@@ -1244,6 +1717,7 @@
         const unitsWrap = document.getElementById('editLoadoutUnitsWrap');
         const statsFields = document.getElementById('editStatsFields');
         const rerollsWrap = document.getElementById('editUnitRerollsWrap');
+        const loSsWrap = document.getElementById('editLoadoutSharpshooterWrap');
         const loOverrideWrap = document.getElementById('editLoadoutOverrideToggleWrap');
         const defSurgeFields = document.getElementById('editDefenseSurgeFields');
         const editLoPreview = document.getElementById('editLoadoutDicePreview');
@@ -1260,6 +1734,7 @@
         unitsWrap.classList.add('hidden');
         statsFields.classList.add('hidden');
         rerollsWrap.classList.add('hidden');
+        loSsWrap.classList.add('hidden');
         loOverrideWrap.classList.add('hidden');
         editLoPreview.classList.add('hidden');
 
@@ -1289,6 +1764,7 @@
           document.getElementById('editEntityBlack').value = u.black;
           document.getElementById('editEntityWhite').value = u.white;
           document.getElementById('editEntityRerollsPerAim').value = u.rerollsPerAim ?? 2;
+          document.getElementById('editEntitySharpshooter').value = num(u.sharpshooter, 0);
           defDieSel.value = u.defDie || 'white';
           defSurgeSel.value = u.defSurge || 'none';
           atkSurgeSel.value = u.atkSurge || 'none';
@@ -1313,6 +1789,7 @@
               <span class="truncate">${u.name}</span>
             </label>`).join('');
           statsFields.classList.remove('hidden');
+          loSsWrap.classList.remove('hidden');
           loOverrideWrap.classList.remove('hidden');
           editLoPreview.classList.remove('hidden');
           document.getElementById('editEntityPoints').value = lo.points;
@@ -1320,6 +1797,7 @@
           document.getElementById('editEntityRed').value = lo.red;
           document.getElementById('editEntityBlack').value = lo.black;
           document.getElementById('editEntityWhite').value = lo.white;
+          document.getElementById('editLoadoutSharpshooterDelta').value = num(lo.sharpshooter, 0);
           const isOverride = lo.inheritDefense === false;
           const toggle = document.getElementById('editLoadoutOverrideToggle');
           toggle.checked = isOverride;
@@ -1365,6 +1843,7 @@
             u.black = Math.max(0, num(document.getElementById('editEntityBlack').value, 0));
             u.white = Math.max(0, num(document.getElementById('editEntityWhite').value, 0));
             u.rerollsPerAim = Math.max(0, num(document.getElementById('editEntityRerollsPerAim').value, 2));
+            u.sharpshooter = Math.max(0, num(document.getElementById('editEntitySharpshooter').value, 0));
             u.defDie = document.getElementById('editEntityDefDie').value;
             u.defSurge = document.getElementById('editEntityDefSurge').value;
             u.atkSurge = document.getElementById('editEntityAtkSurge').value;
@@ -1381,6 +1860,7 @@
             lo.red = num(document.getElementById('editEntityRed').value, 0);
             lo.black = num(document.getElementById('editEntityBlack').value, 0);
             lo.white = num(document.getElementById('editEntityWhite').value, 0);
+            lo.sharpshooter = num(document.getElementById('editLoadoutSharpshooterDelta').value, 0);
             const isOverride = document.getElementById('editLoadoutOverrideToggle').checked;
             lo.inheritDefense = !isOverride;
             lo.inheritAtkSurge = !isOverride;
@@ -1402,7 +1882,7 @@
       function exportCsv() {
         const rows = [['name', 'baseUnitId', 'loadoutIds', 'tags', 'points', 'defIdx', 'offIdx']];
         for (const p of state.composedProfiles) {
-          const m = computeComposedMetrics(p, 0);
+          const m = computeComposedMetrics(p, 0, 0);
           rows.push([
             `"${String(p.name).replace(/"/g, '""')}"`,
             p.baseUnitId,
@@ -1476,6 +1956,15 @@
         const aimBtn = target.closest('[data-aim]');
         if (aimBtn) { ui.lbAims = Number(aimBtn.dataset.aim) || 0; return renderLeaderboards(); }
 
+        const coverBtn = target.closest('[data-cover]');
+        if (coverBtn) { ui.lbCover = Number(coverBtn.dataset.cover) || 0; return renderLeaderboards(); }
+
+        const rowAimBtn = target.closest('[data-row-aim-profile]');
+        if (rowAimBtn) {
+          ui.rowAimOverrides[rowAimBtn.dataset.rowAimProfile] = rowAimBtn.dataset.rowAimVal;
+          return renderLeaderboards();
+        }
+
         const tagBtn = target.closest('[data-lb-tag]');
         if (tagBtn) { ui.lbTag = tagBtn.dataset.lbTag; return renderLeaderboards(); }
 
@@ -1498,6 +1987,8 @@
         const delP = target.closest('[data-delete-profile]');
         if (delP) {
           state.composedProfiles = state.composedProfiles.filter((p) => p.id !== delP.dataset.deleteProfile);
+          delete ui.rowAimOverrides[delP.dataset.deleteProfile];
+          delete ui.expandedModifierRows[delP.dataset.deleteProfile];
           saveState(); renderProfilesTable(); renderLeaderboards();
           return showToast('Profile deleted');
         }
@@ -1518,6 +2009,54 @@
           return showToast('Loadout removed');
         }
 
+        const rmResultBtn = target.closest('[data-remove-result-profile]');
+        if (rmResultBtn) {
+          const id = rmResultBtn.dataset.removeResultProfile;
+          const existing = state.composedProfiles.find((p) => p.id === id);
+          state.composedProfiles = state.composedProfiles.filter((p) => p.id !== id);
+          delete ui.rowAimOverrides[id];
+          delete ui.expandedModifierRows[id];
+          saveState();
+          renderProfilesTable();
+          renderLeaderboards();
+          return showToast(existing ? `Removed "${existing.name}"` : 'Profile removed');
+        }
+
+        const dupBtn = target.closest('[data-duplicate-profile]');
+        if (dupBtn) {
+          const srcId = dupBtn.dataset.duplicateProfile;
+          const src = state.composedProfiles.find((p) => p.id === srcId);
+          if (!src) return;
+          const copyId = uid('cp');
+          const copy = {
+            id: copyId,
+            name: `${src.name} (Copy)`,
+            baseUnitId: src.baseUnitId,
+            loadoutIds: Array.isArray(src.loadoutIds) ? [...src.loadoutIds] : [],
+            tags: Array.isArray(src.tags) ? [...src.tags] : [],
+          };
+          const idx = state.composedProfiles.findIndex((p) => p.id === srcId);
+          state.composedProfiles.splice(idx + 1, 0, copy);
+          const srcOverride = ui.rowAimOverrides[srcId];
+          if (srcOverride && srcOverride !== 'auto') {
+            ui.rowAimOverrides[copyId] = srcOverride;
+          } else {
+            ui.rowAimOverrides[copyId] = String(dupBtn.dataset.dupAims ?? ui.lbAims);
+          }
+          ui.expandedModifierRows[copyId] = true;
+          saveState();
+          renderProfilesTable();
+          renderLeaderboards();
+          return showToast(`Duplicated "${src.name}"`);
+        }
+
+        const modToggle = target.closest('[data-toggle-modifiers]');
+        if (modToggle) {
+          const id = modToggle.dataset.toggleModifiers;
+          ui.expandedModifierRows[id] = !ui.expandedModifierRows[id];
+          return renderLeaderboards();
+        }
+
         const actionEl = target.closest('[data-action]');
         if (!actionEl) return;
         const action = actionEl.dataset.action;
@@ -1528,6 +2067,10 @@
         if (action === 'export-csv') return exportCsv();
         if (action === 'import-csv') return document.getElementById('importCsvInput')?.click();
         if (action === 'open-reset') {
+          const summary = document.getElementById('resetCountsSummary');
+          if (summary) {
+            summary.textContent = `${state.baseUnits.length} Units · ${state.loadouts.length} Loadouts · ${state.composedProfiles.length} Profiles`;
+          }
           const m = document.getElementById('confirmModal');
           m.classList.remove('hidden'); m.classList.add('flex');
           return;
@@ -1541,6 +2084,8 @@
           state = clone(DEFAULT_STATE);
           ui.selectedBaseUnitId = '';
           ui.selectedLoadoutIds = [];
+          ui.rowAimOverrides = {};
+          ui.expandedModifierRows = {};
           saveState();
           const m = document.getElementById('confirmModal');
           m.classList.add('hidden'); m.classList.remove('flex');
@@ -1575,6 +2120,7 @@
             points: Math.max(1, num(document.getElementById('newUnitPoints').value, 44)),
             wounds: Math.max(1, num(document.getElementById('newUnitWounds').value, 3)),
             rerollsPerAim: Math.max(0, num(document.getElementById('newUnitRerolls').value, 2)),
+            sharpshooter: Math.max(0, num(document.getElementById('newUnitSharpshooter').value, 0)),
             red: Math.max(0, num(document.getElementById('newUnitRed').value, 0)),
             black: Math.max(0, num(document.getElementById('newUnitBlack').value, 0)),
             white: Math.max(0, num(document.getElementById('newUnitWhite').value, 0)),
@@ -1587,6 +2133,7 @@
           if (!ui.selectedBaseUnitId) ui.selectedBaseUnitId = unit.id;
           saveState();
           document.getElementById('newUnitName').value = '';
+          document.getElementById('newUnitSharpshooter').value = '0';
           document.getElementById('newUnitRed').value = '0';
           document.getElementById('newUnitBlack').value = '0';
           document.getElementById('newUnitWhite').value = '0';
@@ -1605,6 +2152,7 @@
             category: document.getElementById('newLoadoutCategory').value,
             points: num(document.getElementById('newLoadoutPoints').value, 0),
             wounds: num(document.getElementById('newLoadoutWounds').value, 0),
+            sharpshooter: num(document.getElementById('newLoadoutSharpshooter').value, 0),
             red: num(document.getElementById('newLoadoutRed').value, 0),
             black: num(document.getElementById('newLoadoutBlack').value, 0),
             white: num(document.getElementById('newLoadoutWhite').value, 0),
@@ -1619,6 +2167,7 @@
           state.loadouts.push(lo);
           saveState();
           document.getElementById('newLoadoutName').value = '';
+          document.getElementById('newLoadoutSharpshooter').value = '0';
           document.getElementById('newLoadoutRed').value = '0';
           document.getElementById('newLoadoutBlack').value = '0';
           document.getElementById('newLoadoutWhite').value = '0';
@@ -1636,6 +2185,13 @@
         }
         if (target.id === 'builderProfileName') {
           renderBuilderControls();
+        }
+        if (target.id === 'resultsCoverInput') {
+          ui.lbCover = Math.max(0, num(target.value, 0));
+          renderLeaderboards();
+        }
+        if (target.closest('#tabVersus')) {
+          renderVersusTab();
         }
       });
 
@@ -1660,6 +2216,15 @@
           }
           return renderBuilderControls();
         }
+        if (target.matches('[data-row-aim]')) {
+          const profileId = target.dataset.rowAim;
+          ui.rowAimOverrides[profileId] = target.value;
+          return renderLeaderboards();
+        }
+        if (target.id === 'resultsCoverInput') {
+          ui.lbCover = Math.max(0, num(target.value, 0));
+          return renderLeaderboards();
+        }
         if (target.id === 'loadoutUnitFilter') {
           ui.loadoutUnitFilter = target.value;
           return renderUnitsSection();
@@ -1669,6 +2234,49 @@
         }
         if (target.id === 'editLoadoutOverrideToggle') {
           document.getElementById('editDefenseSurgeFields')?.classList.toggle('hidden', !target.checked);
+        }
+        if (target.id === 'vsAttackerProfileSelect' && target.value) {
+          const p = state.composedProfiles.find((x) => x.id === target.value);
+          const u = p && state.baseUnits.find((x) => x.id === p.baseUnitId);
+          if (u) {
+            const linked = (p.loadoutIds || []).map((id) => state.loadouts.find((l) => l.id === id)).filter(Boolean);
+            let r = num(u.red, 0), b = num(u.black, 0), w = num(u.white, 0), ss = num(u.sharpshooter, 0), surge = u.atkSurge || 'none';
+            for (const lo of linked) {
+              r = Math.max(0, r + num(lo.red, 0));
+              b = Math.max(0, b + num(lo.black, 0));
+              w = Math.max(0, w + num(lo.white, 0));
+              ss = Math.max(0, ss + num(lo.sharpshooter, 0));
+              if (lo.inheritAtkSurge === false) surge = lo.atkSurge || surge;
+            }
+            document.getElementById('vsAtkRed').value = String(r);
+            document.getElementById('vsAtkBlack').value = String(b);
+            document.getElementById('vsAtkWhite').value = String(w);
+            document.getElementById('vsAtkSharpshooter').value = String(ss);
+            document.getElementById('vsAtkSurge').value = surge;
+            document.getElementById('vsAtkRerollsPerAim').value = String(num(u.rerollsPerAim, 2));
+          }
+          return renderVersusTab();
+        }
+        if (target.id === 'vsDefenderProfileSelect' && target.value) {
+          const p = state.composedProfiles.find((x) => x.id === target.value);
+          const u = p && state.baseUnits.find((x) => x.id === p.baseUnitId);
+          if (u) {
+            const linked = (p.loadoutIds || []).map((id) => state.loadouts.find((l) => l.id === id)).filter(Boolean);
+            let pts = num(u.points, 60), wounds = num(u.wounds, 6), defDie = u.defDie || 'white', defSurge = u.defSurge || 'none';
+            for (const lo of linked) {
+              pts += num(lo.points, 0);
+              wounds = Math.max(1, wounds + num(lo.wounds, 0));
+              if (lo.inheritDefense === false) { defDie = lo.defDie || defDie; defSurge = lo.defSurge || defSurge; }
+            }
+            document.getElementById('vsDefPoints').value = String(Math.max(1, pts));
+            document.getElementById('vsDefWounds').value = String(wounds);
+            document.getElementById('vsDefDie').value = defDie;
+            document.getElementById('vsDefSurge').value = defSurge;
+          }
+          return renderVersusTab();
+        }
+        if (target.closest('#tabVersus')) {
+          return renderVersusTab();
         }
         if (target.id === 'importCsvInput' && target.files && target.files[0]) {
           importCsvFile(target.files[0]);
