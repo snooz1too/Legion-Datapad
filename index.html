@@ -71,7 +71,7 @@
       </div>
       <div class="flex items-center gap-1.5 shrink-0 text-[10px] font-mono uppercase tracking-widest text-imperial-muted">
         <span class="w-1.5 h-1.5 rounded-full bg-imperial-holo/80"></span>
-        <span>MOD·V2.16</span>
+        <span>MOD·V3.8</span>
       </div>
     </div>
   </header>
@@ -197,7 +197,7 @@
               Adds: +0R · +0B · +0W
             </div>
 
-            <div id="editUnitRerollsWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div id="editUnitRerollsWrap" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label for="editEntityRerollsPerAim" class="block text-[11px] font-semibold text-imperial-amber mb-1">Rerolls per Aim (Special Rules)</label>
                 <input id="editEntityRerollsPerAim" type="number" min="0" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
@@ -206,11 +206,97 @@
                 <label for="editEntitySharpshooter" class="block text-[11px] font-semibold text-imperial-holo mb-1">Sharpshooter (Cover Reduction)</label>
                 <input id="editEntitySharpshooter" type="number" min="0" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
               </div>
+              <div>
+                <label for="editEntityCritical" class="block text-[11px] font-semibold text-amber-300 mb-1">Critical X (Surge → Crit)</label>
+                <input id="editEntityCritical" type="number" min="0" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+              </div>
+              <div>
+                <label for="editEntityImpact" class="block text-[11px] font-semibold text-orange-300 mb-1">Impact X (Armor → Crit)</label>
+                <input id="editEntityImpact" type="number" min="0" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+              </div>
+              <div>
+                <label for="editEntityArmor" class="block text-[11px] font-semibold text-amber-200 mb-1">Armor X (Cancel Hits)</label>
+                <input id="editEntityArmor" type="number" min="0" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+              </div>
+              <div>
+                <label for="editEntityRange" class="block text-[11px] font-semibold text-emerald-300 mb-1">Max Range Band</label>
+                <select id="editEntityRange" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-2.5 py-1.5 text-xs font-semibold text-white">
+                  <option value="1">R1</option>
+                  <option value="2">R1–2</option>
+                  <option value="3">R1–3</option>
+                  <option value="4">R1–4</option>
+                  <option value="5">R1–5+</option>
+                </select>
+              </div>
+              <div>
+                <label for="editEntityAssault" class="block text-[11px] font-semibold text-rose-300 mb-1">Assault X (Upgrade Dice at R1)</label>
+                <input id="editEntityAssault" type="number" min="0" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+              </div>
+              <div class="sm:col-span-2 pt-1 border-t border-imperial-border/60">
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-amber-300 cursor-pointer select-none">
+                  <input id="editUnitBlast" type="checkbox" class="accent-amber-400 w-4 h-4 rounded" />
+                  <span>Blast (removes cover completely)</span>
+                </label>
+              </div>
             </div>
 
-            <div id="editLoadoutSharpshooterWrap" class="hidden">
-              <label for="editLoadoutSharpshooterDelta" class="block text-[11px] font-semibold text-imperial-holo mb-1">Δ Sharpshooter (Cover Reduction)</label>
-              <input id="editLoadoutSharpshooterDelta" type="number" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+            <div id="editLoadoutSharpshooterWrap" class="hidden grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label for="editLoadoutSharpshooterDelta" class="block text-[11px] font-semibold text-imperial-holo mb-1">Δ Sharpshooter</label>
+                <input id="editLoadoutSharpshooterDelta" type="number" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+              </div>
+              <div>
+                <label for="editLoadoutCriticalDelta" class="block text-[11px] font-semibold text-amber-300 mb-1">Δ Critical X</label>
+                <input id="editLoadoutCriticalDelta" type="number" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+              </div>
+              <div>
+                <label for="editLoadoutImpactDelta" class="block text-[11px] font-semibold text-orange-300 mb-1">Δ Impact X</label>
+                <input id="editLoadoutImpactDelta" type="number" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+              </div>
+              <div>
+                <label for="editLoadoutArmorDelta" class="block text-[11px] font-semibold text-amber-200 mb-1">Δ Armor X</label>
+                <input id="editLoadoutArmorDelta" type="number" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+              </div>
+              <div>
+                <label for="editLoadoutRangeMin" class="block text-[11px] font-semibold text-emerald-300 mb-1">Min Range</label>
+                <select id="editLoadoutRangeMin" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-2.5 py-1.5 text-xs font-semibold text-white">
+                  <option value="0">Any</option>
+                  <option value="1">R1+</option>
+                  <option value="2">R2+</option>
+                  <option value="3">R3+</option>
+                  <option value="4">R4+</option>
+                </select>
+              </div>
+              <div>
+                <label for="editLoadoutRange" class="block text-[11px] font-semibold text-emerald-300 mb-1">Max Range</label>
+                <select id="editLoadoutRange" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-2.5 py-1.5 text-xs font-semibold text-white">
+                  <option value="0">Inherit</option>
+                  <option value="1">R1 (Exact R1)</option>
+                  <option value="2">R1–2</option>
+                  <option value="3">R1–3</option>
+                  <option value="4">R1–4</option>
+                  <option value="5">R1–5+</option>
+                </select>
+              </div>
+              <div>
+                <label for="editLoadoutAtkSurgeOverride" class="block text-[11px] font-semibold text-rose-300 mb-1">Atk Surge Override</label>
+                <select id="editLoadoutAtkSurgeOverride" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-2.5 py-1.5 text-xs font-semibold text-white">
+                  <option value="inherit">Inherit Unit</option>
+                  <option value="none">None</option>
+                  <option value="surge">→ Hit</option>
+                  <option value="crit">→ Crit</option>
+                </select>
+              </div>
+              <div>
+                <label for="editLoadoutAssaultDelta" class="block text-[11px] font-semibold text-rose-300 mb-1">Δ Assault X (Upgrade Dice at R1)</label>
+                <input id="editLoadoutAssaultDelta" type="number" step="1" class="w-full rounded-lg bg-imperial-surface border border-imperial-border px-3 py-1.5 text-sm font-bold text-white" />
+              </div>
+              <div class="sm:col-span-3 pt-1 border-t border-imperial-border/60">
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-amber-300 cursor-pointer select-none">
+                  <input id="editEntityBlast" type="checkbox" class="accent-amber-400 w-4 h-4 rounded" />
+                  <span>Blast (removes cover completely)</span>
+                </label>
+              </div>
             </div>
 
             <div id="editLoadoutOverrideToggleWrap" class="hidden pt-1 border-t border-imperial-border/70">
@@ -250,11 +336,12 @@
     </div>
 
     <input id="importCsvInput" type="file" accept=".csv,text/csv" class="hidden" />
+    <input id="importDatasetInput" type="file" accept=".json,application/json" class="hidden" />
 
-    <!-- 1. COMMAND HUB HOME (#tabHome): 4 buttons (Multi-Unit Compare locked as COMING SOON) -->
+    <!-- 1. COMMAND HUB HOME (#tabHome) -->
     <section id="tabHome" class="max-w-xl mx-auto pt-4 space-y-4" aria-label="Command Hub Navigation">
       <div class="text-center pb-1">
-        <p class="text-[10px] font-bold uppercase tracking-[0.28em] text-imperial-holo/80">Command Hub · Blank Slate</p>
+        <p class="text-[10px] font-bold uppercase tracking-[0.28em] text-imperial-holo/80">Command Hub · MOD·V3.8</p>
       </div>
       <button type="button" data-open-tab="units" class="w-full py-5 px-6 rounded-2xl bg-imperial-surface/95 holo-frame hover:bg-imperial-card active:scale-[0.99] border border-imperial-border hover:border-emerald-400/70 text-white font-extrabold text-lg transition flex items-center justify-between">
         <span class="flex flex-col items-start text-left">
@@ -459,6 +546,38 @@
                   <label for="newUnitSharpshooter" class="block text-[10px] font-bold uppercase tracking-wider text-sky-300 mb-1">Sharpshooter</label>
                   <input id="newUnitSharpshooter" type="number" min="0" value="0" placeholder="0" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-3 py-2 text-sm text-white" />
                 </div>
+                <div>
+                  <label for="newUnitCritical" class="block text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-1">Critical X</label>
+                  <input id="newUnitCritical" type="number" min="0" value="0" placeholder="0" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-3 py-2 text-sm text-white" />
+                </div>
+                <div>
+                  <label for="newUnitImpact" class="block text-[10px] font-bold uppercase tracking-wider text-orange-300 mb-1">Impact X</label>
+                  <input id="newUnitImpact" type="number" min="0" value="0" placeholder="0" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-3 py-2 text-sm text-white" />
+                </div>
+                <div>
+                  <label for="newUnitArmor" class="block text-[10px] font-bold uppercase tracking-wider text-amber-200 mb-1">Armor X</label>
+                  <input id="newUnitArmor" type="number" min="0" value="0" placeholder="0" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-3 py-2 text-sm text-white" />
+                </div>
+                <div>
+                  <label for="newUnitRange" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1">Max Range</label>
+                  <select id="newUnitRange" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-3 py-2 text-xs font-semibold text-white">
+                    <option value="1">R1 (Melee/Short)</option>
+                    <option value="2">R1–2</option>
+                    <option value="3" selected>R1–3</option>
+                    <option value="4">R1–4</option>
+                    <option value="5">R1–5+</option>
+                  </select>
+                </div>
+                <div class="col-span-2">
+                  <label for="newUnitAssault" class="block text-[10px] font-bold uppercase tracking-wider text-rose-300 mb-1">Assault X (Upgrade Dice at R1)</label>
+                  <input id="newUnitAssault" type="number" min="0" value="0" placeholder="0" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-3 py-2 text-sm text-white" />
+                </div>
+                <div class="col-span-2 pt-1">
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-amber-300 cursor-pointer select-none">
+                    <input id="newUnitBlast" type="checkbox" class="accent-amber-400 w-4 h-4 rounded" />
+                    <span>Blast (removes cover completely)</span>
+                  </label>
+                </div>
               </div>
             </details>
 
@@ -558,9 +677,63 @@
             </div>
             <details class="rounded-xl bg-imperial-card/50 border border-imperial-border/80 px-3 py-2">
               <summary class="text-[11px] font-bold uppercase tracking-wider text-imperial-holo cursor-pointer select-none">Advanced</summary>
-              <div class="pt-2.5">
-                <label for="newLoadoutSharpshooter" class="block text-[10px] font-bold uppercase tracking-wider text-sky-300 mb-1">Δ Sharpshooter</label>
-                <input id="newLoadoutSharpshooter" type="number" value="0" placeholder="0" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-3 py-2 text-sm text-white" />
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2.5">
+                <div>
+                  <label for="newLoadoutSharpshooter" class="block text-[10px] font-bold uppercase tracking-wider text-sky-300 mb-1">Δ Sharpshooter</label>
+                  <input id="newLoadoutSharpshooter" type="number" value="0" placeholder="0" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-3 py-2 text-sm text-white" />
+                </div>
+                <div>
+                  <label for="newLoadoutCritical" class="block text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-1">Δ Critical X</label>
+                  <input id="newLoadoutCritical" type="number" value="0" placeholder="0" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-3 py-2 text-sm text-white" />
+                </div>
+                <div>
+                  <label for="newLoadoutImpact" class="block text-[10px] font-bold uppercase tracking-wider text-orange-300 mb-1">Δ Impact X</label>
+                  <input id="newLoadoutImpact" type="number" value="0" placeholder="0" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-3 py-2 text-sm text-white" />
+                </div>
+                <div>
+                  <label for="newLoadoutArmor" class="block text-[10px] font-bold uppercase tracking-wider text-amber-200 mb-1">Δ Armor X</label>
+                  <input id="newLoadoutArmor" type="number" value="0" placeholder="0" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-3 py-2 text-sm text-white" />
+                </div>
+                <div>
+                  <label for="newLoadoutRangeMin" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1">Min Range</label>
+                  <select id="newLoadoutRangeMin" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-2.5 py-2 text-xs font-semibold text-white">
+                    <option value="0" selected>Any</option>
+                    <option value="1">R1+</option>
+                    <option value="2">R2+</option>
+                    <option value="3">R3+</option>
+                    <option value="4">R4+</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="newLoadoutRange" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1">Max Range</label>
+                  <select id="newLoadoutRange" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-2.5 py-2 text-xs font-semibold text-white">
+                    <option value="0" selected>Inherit</option>
+                    <option value="1">R1 (Exact R1)</option>
+                    <option value="2">R1–2</option>
+                    <option value="3">R1–3</option>
+                    <option value="4">R1–4</option>
+                    <option value="5">R1–5+</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="newLoadoutAtkSurgeOverride" class="block text-[10px] font-bold uppercase tracking-wider text-rose-300 mb-1">Atk Surge Override</label>
+                  <select id="newLoadoutAtkSurgeOverride" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-2.5 py-2 text-xs font-semibold text-white">
+                    <option value="inherit" selected>Inherit Unit</option>
+                    <option value="none">None</option>
+                    <option value="surge">→ Hit</option>
+                    <option value="crit">→ Crit</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="newLoadoutAssault" class="block text-[10px] font-bold uppercase tracking-wider text-rose-300 mb-1">Δ Assault X (Upgrade Dice at R1)</label>
+                  <input id="newLoadoutAssault" type="number" value="0" placeholder="0" class="w-full rounded-xl bg-imperial-surface border border-imperial-border px-3 py-2 text-sm text-white" />
+                </div>
+                <div class="sm:col-span-3 pt-1">
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-amber-300 cursor-pointer select-none">
+                    <input id="newLoadoutBlast" type="checkbox" class="accent-amber-400 w-4 h-4 rounded" />
+                    <span>Blast (removes cover completely)</span>
+                  </label>
+                </div>
               </div>
             </details>
 
@@ -643,6 +816,18 @@
           <div id="loadoutsList" class="space-y-2.5"></div>
         </div>
       </div>
+
+      <!-- Dataset Backup Bar -->
+      <div class="rounded-2xl bg-imperial-surface/95 holo-frame border border-imperial-border p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-imperial-holo">Dataset Backup</div>
+          <p class="text-xs text-imperial-muted">Export or import all Base Units &amp; Modular Loadouts as JSON.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" data-action="import-dataset" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-imperial-card hover:bg-slate-700 border border-imperial-border text-white transition whitespace-nowrap">Import JSON</button>
+          <button type="button" data-action="export-dataset" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-imperial-card hover:bg-slate-700 border border-imperial-holo/40 text-imperial-holo transition whitespace-nowrap">Export JSON</button>
+        </div>
+      </div>
     </section>
 
     <!-- 3. RESULTS (#tabLeaderboards) -->
@@ -661,7 +846,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-xs text-imperial-muted">
           <div class="rounded-xl bg-imperial-card/70 border border-sky-500/25 p-3">
             <span class="font-bold text-sky-400">Defensive Index:</span>
-            <code class="text-white">W_eff = Wounds / saveChance</code>, <code class="text-white">Def.Idx = (W_eff / Pts) × 100</code>. With Cover &gt; 0, cover-adjusted durability adds a cover bonus scaled by <code class="text-white">effCover</code>.
+            <code class="text-white">W_eff = Wounds / (1 - saveChance)</code>, <code class="text-white">Def.Idx = (W_eff / Pts) × 100</code>. With Cover &gt; 0, cover-adjusted durability adds a cover bonus scaled by <code class="text-white">effCover</code>.
           </div>
           <div class="rounded-xl bg-imperial-card/70 border border-rose-500/25 p-3">
             <span class="font-bold text-rose-400">Offensive Index:</span>
@@ -670,7 +855,7 @@
         </div>
       </div>
 
-      <!-- Sub-tabs + Aim Filter + Cover + 0/1/4 Compare Toggle -->
+      <!-- Sub-tabs + Cover + Range -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="inline-flex rounded-xl bg-imperial-surface border border-imperial-border p-1">
           <button type="button" data-lb-tab="offensive" id="lbTabOff" class="px-4 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-imperial-crimson text-white transition">Offensive Index</button>
@@ -678,8 +863,6 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-
-
           <div class="flex items-center gap-1.5 flex-wrap" id="coverFilterBar" aria-label="Cover Filter">
             <span class="text-[11px] font-bold uppercase tracking-wider text-imperial-holo mr-0.5">Cover:</span>
             <button type="button" data-cover="0" class="cover-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition">None</button>
@@ -687,7 +870,14 @@
             <button type="button" data-cover="2" class="cover-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition">Heavy (2)</button>
           </div>
 
-
+          <div class="flex items-center gap-1.5 flex-wrap" id="rangeFilterBar" aria-label="Range Filter">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 mr-0.5">Range:</span>
+            <button type="button" data-range-filter="0" class="range-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition">All</button>
+            <button type="button" data-range-filter="1" class="range-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition">R1</button>
+            <button type="button" data-range-filter="2" class="range-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition">R2</button>
+            <button type="button" data-range-filter="3" class="range-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition">R3</button>
+            <button type="button" data-range-filter="4" class="range-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition">R4+</button>
+          </div>
         </div>
       </div>
 
@@ -735,6 +925,7 @@
         <div id="lbDefensiveList" class="space-y-2.5"></div>
       </div>
     </section>
+
     <!-- 4. VERSUS MATCHUP (#tabVersus) -->
     <section id="tabVersus" class="hidden space-y-6">
       <div class="flex items-center justify-between gap-3">
@@ -795,16 +986,40 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-3 gap-2">
             <div>
               <label for="vsAtkPierce" class="block text-[10px] font-bold uppercase text-rose-300 mb-1">Pierce</label>
               <input id="vsAtkPierce" type="number" min="0" value="0" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-mono font-bold text-white" />
             </div>
             <div>
+              <label for="vsAtkCritical" class="block text-[10px] font-bold uppercase text-amber-300 mb-1">Critical X</label>
+              <input id="vsAtkCritical" type="number" min="0" value="0" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-mono font-bold text-white" />
+            </div>
+            <div>
+              <label for="vsAtkImpact" class="block text-[10px] font-bold uppercase text-orange-300 mb-1">Impact X</label>
+              <input id="vsAtkImpact" type="number" min="0" value="0" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-mono font-bold text-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
               <label for="vsAtkRerollsPerAim" class="block text-[10px] font-bold uppercase text-imperial-holo mb-1">Rerolls / Aim</label>
               <input id="vsAtkRerollsPerAim" type="number" min="0" value="2" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-mono font-bold text-white" />
             </div>
+            <div>
+              <label for="vsAtkAssault" class="block text-[10px] font-bold uppercase text-rose-300 mb-1">Assault X</label>
+              <input id="vsAtkAssault" type="number" min="0" value="0" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-mono font-bold text-white" />
+            </div>
+            <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-imperial-card border border-imperial-border text-[11px] font-semibold text-white cursor-pointer self-end">
+              <input id="vsAtkRange1" type="checkbox" class="accent-rose-400 rounded" />
+              <span>Range 1</span>
+            </label>
           </div>
+
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-imperial-card/80 border border-amber-500/35 text-xs font-semibold text-amber-200 cursor-pointer">
+            <input id="vsAtkBlast" type="checkbox" class="accent-amber-400 rounded" />
+            <span>Blast <span class="text-[10px] font-normal text-imperial-muted ml-1">Removes cover completely</span></span>
+          </label>
         </div>
 
         <!-- Defender Setup -->
@@ -834,7 +1049,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-4 gap-2">
             <div>
               <label for="vsDefDie" class="block text-[10px] font-bold uppercase text-imperial-muted mb-1">Save Die</label>
               <select id="vsDefDie" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-semibold text-white">
@@ -856,6 +1071,10 @@
                 <option value="1">Light (1)</option>
                 <option value="2">Heavy (2)</option>
               </select>
+            </div>
+            <div>
+              <label for="vsDefArmor" class="block text-[10px] font-bold uppercase text-amber-200 mb-1">Armor X</label>
+              <input id="vsDefArmor" type="number" min="0" value="0" class="w-full rounded-lg bg-imperial-card border border-imperial-border px-2 py-1.5 text-xs font-mono font-bold text-white" />
             </div>
           </div>
 
@@ -883,6 +1102,8 @@
           <div class="rounded-xl bg-imperial-card/85 border border-imperial-border p-3 space-y-1 text-[11px] font-mono">
             <div class="flex justify-between"><span class="text-imperial-muted">Raw H+C</span><span id="vsOutRawHC" class="text-white">0.00</span></div>
             <div class="flex justify-between"><span class="text-imperial-muted">Expected Crits</span><span id="vsOutCrits" class="text-amber-300">0.00</span></div>
+            <div class="flex justify-between"><span class="text-imperial-muted">Armor Cancels</span><span id="vsOutArmorCancel" class="text-amber-200">0.00</span></div>
+            <div class="flex justify-between"><span class="text-imperial-muted">Impact → Crit</span><span id="vsOutImpactCrit" class="text-orange-300">0.00</span></div>
             <div class="flex justify-between"><span class="text-imperial-muted">After Cover</span><span id="vsOutAfterCover" class="text-white">0.00</span></div>
             <div class="flex justify-between"><span class="text-imperial-muted">Dodged Hits</span><span id="vsOutDodged" class="text-amber-300">0.00</span></div>
             <div class="flex justify-between"><span class="text-imperial-muted">Cover Dice</span><span id="vsOutCoverDice" class="text-sky-300">0</span></div>
@@ -916,7 +1137,6 @@
 
       const QUICK_TAGS = ['Corps', 'Heavy', 'Gunline', 'Objective', 'Elite', 'Anti-Armor'];
 
-      // Blank slate defaults: no pre-saved units, loadouts, or composed profiles
       const DEFAULT_STATE = {
         baseUnits: [],
         loadouts: [],
@@ -933,8 +1153,9 @@
         lbSubTab: 'offensive',
         lbAims: 0,
         lbCover: 0,
-        rowAimOverrides: {}, // { [profileId]: 'auto' | 0 | 1 | 2 | 3 | 4 }
-        expandedModifierRows: {}, // { [profileId]: boolean }
+        lbRange: 0,
+        rowAimOverrides: {},
+        expandedModifierRows: {},
         lbTag: 'ALL',
         offInfoOpen: false,
         editing: null,
@@ -1007,6 +1228,8 @@
         const wounds = num(lo.wounds, 0);
         const pts = num(lo.points, 0);
         const ss = num(lo.sharpshooter, 0);
+        const impact = num(lo.impact, 0);
+        const armor = num(lo.armor, 0);
 
         if (red !== 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-rose-500/20 border border-rose-400/40 text-rose-200">${formatSignedDelta(red, 'R')}</span>`);
         if (black !== 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-slate-500/25 border border-slate-400/40 text-slate-200">${formatSignedDelta(black, 'B')}</span>`);
@@ -1016,6 +1239,26 @@
           pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold border ${wTone}">${formatSignedDelta(wounds, 'Wounds')}</span>`);
         }
         if (ss !== 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-sky-500/15 border border-sky-400/35 text-sky-200">${formatSignedDelta(ss, ' SS')}</span>`);
+        if (impact !== 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-orange-500/15 border border-orange-400/35 text-orange-200">${formatSignedDelta(impact, ' Impact')}</span>`);
+        if (armor !== 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-amber-500/15 border border-amber-400/35 text-amber-200">${formatSignedDelta(armor, ' Armor')}</span>`);
+        const critX = num(lo.critical, 0);
+        if (critX !== 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-amber-500/15 border border-amber-400/35 text-amber-200">${formatSignedDelta(critX, ' Crit')}</span>`);
+        const loMinRng = num(lo.minRange, 0);
+        const loRng = num(lo.maxRange, 0);
+        if (loMinRng === 1 && loRng === 1) {
+          pills.push('<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-emerald-500/20 border border-emerald-400/45 text-emerald-200">Range 1 Only</span>');
+        } else if (loMinRng > 0 || loRng > 0) {
+          const minTxt = loMinRng > 0 ? `R${loMinRng}` : 'R1';
+          const maxTxt = loRng > 0 ? (loRng >= 5 ? '5+' : String(loRng)) : '5+';
+          pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">${minTxt}–${maxTxt}</span>`);
+        }
+        if (lo.atkSurgeOverride && lo.atkSurgeOverride !== 'inherit') {
+          const surgeLbl = lo.atkSurgeOverride === 'crit' ? 'Surge→Crit' : (lo.atkSurgeOverride === 'surge' ? 'Surge→Hit' : 'No Surge');
+          pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-rose-500/20 border border-rose-400/45 text-rose-200">${surgeLbl}</span>`);
+        }
+        const assaultX = num(lo.assault, 0);
+        if (assaultX !== 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-rose-500/15 border border-rose-400/35 text-rose-200">${formatSignedDelta(assaultX, ' Assault')}</span>`);
+        if (lo.blast) pills.push('<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-amber-500/20 border border-amber-400/45 text-amber-200">Blast</span>');
         if (pts !== 0) pills.push(`<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-amber-500/15 border border-amber-400/35 text-amber-200">${formatSignedDelta(pts, 'pts')}</span>`);
         if (!pills.length) pills.push('<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-imperial-surface/80 border border-imperial-border/70 text-imperial-muted">No Δ dice</span>');
         return pills.join('');
@@ -1060,13 +1303,26 @@
         return Math.min(1, Math.max(0.05, d.save + surgeVal));
       }
 
-      function computeComposedMetrics(profile, aims = 0, cover = 0) {
+      function upgradeAttackDicePool(red, black, white, steps) {
+        let r = Math.max(0, num(red, 0));
+        let b = Math.max(0, num(black, 0));
+        let w = Math.max(0, num(white, 0));
+        let rem = Math.max(0, num(steps, 0));
+        const upW = Math.min(w, rem);
+        w -= upW; b += upW; rem -= upW;
+        const upB = Math.min(b, rem);
+        b -= upB; r += upB; rem -= upB;
+        return { red: r, black: b, white: w, upgraded: upW + upB };
+      }
+
+      function computeComposedMetrics(profile, aims = 0, cover = 0, rangeFilter = 0) {
         const unit = state.baseUnits.find((u) => u.id === profile.baseUnitId);
         if (!unit) {
           return {
-            points: 0, wounds: 0, sharpshooter: 0, effectiveCover: 0,
+            points: 0, wounds: 0, sharpshooter: 0, critical: 0, impact: 0, armor: 0, maxRange: 3, effectiveCover: 0,
             wEff: 0, defIdx: 0, ptsWeff: 0, coverAdjWEff: 0, coverAdjDefIdx: 0,
-            hc: 0, offIdx: 0, ptsHC: 0, coverAdjHC: 0, coverAdjOffIdx: 0,
+            hc: 0, crits: 0, natCrits: 0, critX: 0, rawHits: 0, coverAdjHits: 0,
+            offIdx: 0, ptsHC: 0, coverAdjHC: 0, coverAdjOffIdx: 0,
             saveChance: 0, diceLabel: '0R 0B 0W', rerollsUsed: 0, rerollBudget: 0, missesLeft: 0, remainingNonHits: 0,
           };
         }
@@ -1075,12 +1331,21 @@
           .map((id) => state.loadouts.find((l) => l.id === id))
           .filter(Boolean);
 
+        const rf = Math.max(0, num(rangeFilter, 0));
+        const unitMaxRange = Math.max(1, num(unit.maxRange, 3));
+        const unitInRange = rf === 0 || unitMaxRange >= rf;
+
         let points = Math.max(1, num(unit.points, 1));
         let wounds = Math.max(1, num(unit.wounds, 1));
-        let red = Math.max(0, num(unit.red, 0));
-        let black = Math.max(0, num(unit.black, 0));
-        let white = Math.max(0, num(unit.white, 0));
+        let red = unitInRange ? Math.max(0, num(unit.red, 0)) : 0;
+        let black = unitInRange ? Math.max(0, num(unit.black, 0)) : 0;
+        let white = unitInRange ? Math.max(0, num(unit.white, 0)) : 0;
         let sharpshooter = Math.max(0, num(unit.sharpshooter, 0));
+        let critical = Math.max(0, num(unit.critical, 0));
+        let impact = Math.max(0, num(unit.impact, 0));
+        let armor = Math.max(0, num(unit.armor, 0));
+        let assault = Math.max(0, num(unit.assault, 0));
+        let maxRange = unitMaxRange;
         let defDie = unit.defDie || 'white';
         let defSurge = unit.defSurge || 'none';
         let atkSurge = unit.atkSurge || 'none';
@@ -1088,31 +1353,57 @@
         for (const lo of linkedLoadouts) {
           points += num(lo.points, 0);
           wounds = Math.max(1, wounds + num(lo.wounds, 0));
-          red = Math.max(0, red + num(lo.red, 0));
-          black = Math.max(0, black + num(lo.black, 0));
-          white = Math.max(0, white + num(lo.white, 0));
+          const loMinRange = Math.max(0, num(lo.minRange, 0));
+          const loMaxRange = num(lo.maxRange, 0) > 0 ? num(lo.maxRange, 0) : unitMaxRange;
+          const loInRange = rf === 0 || (rf >= loMinRange && rf <= loMaxRange);
+          if (loInRange) {
+            red += num(lo.red, 0);
+            black += num(lo.black, 0);
+            white += num(lo.white, 0);
+            if (lo.atkSurgeOverride && lo.atkSurgeOverride !== 'inherit') {
+              atkSurge = lo.atkSurgeOverride;
+            }
+          }
           sharpshooter = Math.max(0, sharpshooter + num(lo.sharpshooter, 0));
+          critical = Math.max(0, critical + num(lo.critical, 0));
+          impact = Math.max(0, impact + num(lo.impact, 0));
+          armor = Math.max(0, armor + num(lo.armor, 0));
+          assault = Math.max(0, assault + num(lo.assault, 0));
+          if (num(lo.maxRange, 0) > 0) maxRange = Math.max(maxRange, num(lo.maxRange, 0));
           if (lo.inheritDefense === false) {
             defDie = lo.defDie || defDie;
             defSurge = lo.defSurge || defSurge;
           }
-          if (lo.inheritAtkSurge === false) {
+          if (lo.inheritAtkSurge === false && !(lo.atkSurgeOverride && lo.atkSurgeOverride !== 'inherit')) {
             atkSurge = lo.atkSurge || atkSurge;
           }
         }
+        red = Math.max(0, red);
+        black = Math.max(0, black);
+        white = Math.max(0, white);
         points = Math.max(1, points);
 
         const saveChance = getSaveChance(defDie, defSurge);
-        const wEff = wounds / saveChance;
+        const failChance = Math.max(0.05, 1 - saveChance);
+        const wEff = wounds / failChance;
         const defIdx = (wEff / points) * 100;
         const ptsWeff = wEff > 0 ? points / wEff : 0;
 
+        let blast = !!unit.blast;
+        for (const lo of linkedLoadouts) {
+          if (lo.blast) blast = true;
+        }
         const coverVal = Math.max(0, num(cover, 0));
-        const effectiveCover = Math.max(0, coverVal - sharpshooter);
+        const effectiveCover = blast ? 0 : Math.max(0, coverVal - sharpshooter);
 
-        // Cover-adjusted defensive metric: each level of effective cover adds 15% effective durability
         const coverAdjWEff = wEff * (1 + 0.15 * effectiveCover);
         const coverAdjDefIdx = (coverAdjWEff / points) * 100;
+
+        const assaultActive = rf === 1 && assault > 0;
+        const upgradedPool = assaultActive ? upgradeAttackDicePool(red, black, white, assault) : { red, black, white, upgraded: 0 };
+        red = upgradedPool.red;
+        black = upgradedPool.black;
+        white = upgradedPool.white;
 
         const pools = [
           { key: 'red', count: red, cfg: DICE.atk.red },
@@ -1126,19 +1417,29 @@
         const rerollBudget = Math.max(0, aims) * rerollsPerAim;
 
         let baseHC = 0;
+        let baseCrits = 0;
+        let baseSurges = 0;
         const poolState = pools.map((p) => {
           const pSucc = Math.min(1, baseSuccessPerDie(p.cfg));
+          const pCrit = Math.min(pSucc, p.cfg.crit + (atkSurge === 'crit' ? p.cfg.surge : 0));
+          const pSurge = p.cfg.surge;
           baseHC += p.count * pSucc;
+          baseCrits += p.count * pCrit;
+          baseSurges += p.count * pSurge;
           return {
             key: p.key,
             count: p.count,
             pSucc,
+            pCrit,
+            pSurge,
             currentMisses: p.count * (1 - pSucc),
           };
         });
 
         let rerollsUsed = 0;
         let bonusHC = 0;
+        let bonusCrits = 0;
+        let bonusSurges = 0;
 
         for (let a = 0; a < Math.max(0, aims); a++) {
           let aimRerollsLeft = rerollsPerAim;
@@ -1150,26 +1451,36 @@
             const gained = usedOnPool * p.pSucc;
 
             bonusHC += gained;
+            bonusCrits += usedOnPool * p.pCrit;
+            bonusSurges += usedOnPool * p.pSurge;
             rerollsUsed += usedOnPool;
-            p.currentMisses = Math.max(0, p.currentMisses - gained);
+            p.currentMisses = Math.max(0, p.currentMisses - usedOnPool + (usedOnPool * (1 - p.pSucc)));
             aimRerollsLeft -= usedOnPool;
           }
         }
 
-        const hc = Math.min(totalDice, baseHC + bonusHC);
+        const totalSurges = baseSurges + bonusSurges;
+        const natCrits = Math.min(totalDice, baseCrits + bonusCrits);
+        const critX = atkSurge === 'crit' ? 0 : Math.min(critical, totalSurges);
+        const extraHCFromCrit = atkSurge === 'none' ? critX : 0;
+
+        const hc = Math.min(totalDice, baseHC + bonusHC + extraHCFromCrit);
+        const crits = Math.min(hc, natCrits + critX);
+        const rawHits = Math.max(0, hc - crits);
         const offIdx = (hc / points) * 100;
         const ptsHC = hc > 0 ? points / hc : 0;
         const remainingNonHits = Math.max(0, totalDice - hc);
 
-        // Cover-adjusted offensive metric: each effective cover level reduces hits through cover by 15% (floored at 25%)
         const coverFactor = Math.max(0.25, 1 - 0.15 * effectiveCover);
-        const coverAdjHC = hc * coverFactor;
+        const coverAdjHits = rawHits * coverFactor;
+        const coverAdjHC = crits + coverAdjHits;
         const coverAdjOffIdx = (coverAdjHC / points) * 100;
 
         return {
-          points, wounds, sharpshooter, effectiveCover,
+          points, wounds, sharpshooter, critical, impact, armor, blast, assault, assaultActive, upgradedDice: upgradedPool.upgraded, maxRange, effectiveCover,
           wEff, defIdx, ptsWeff, coverAdjWEff, coverAdjDefIdx,
-          hc, offIdx, ptsHC, coverAdjHC, coverAdjOffIdx,
+          hc, crits, natCrits, critX, rawHits, coverAdjHits,
+          offIdx, ptsHC, coverAdjHC, coverAdjOffIdx,
           saveChance,
           diceLabel: `${red}R ${black}B ${white}W`,
           rerollsUsed, rerollBudget, missesLeft: remainingNonHits, remainingNonHits,
@@ -1272,7 +1583,7 @@
 
         document.getElementById('previewTitle').textContent = (nameInput && nameInput.value.trim()) || (unit ? unit.name : 'Blank Slate');
         document.getElementById('previewSubtitle').textContent = unit
-          ? `${m.points} pts · ${m.wounds} Wounds · ${unit.rerollsPerAim ?? 2} rerolls/aim · SS ${m.sharpshooter}`
+          ? `${m.points} pts · ${m.wounds} Wounds · ${unit.rerollsPerAim ?? 2} rerolls/aim · SS ${m.sharpshooter} · Crit ${m.critical}${m.impact > 0 ? ` · Impact ${m.impact}` : ''}${m.armor > 0 ? ` · Armor ${m.armor}` : ''} · R1–${m.maxRange >= 5 ? '5+' : m.maxRange}`
           : '0 pts · 0 Wounds · 0 rerolls/aim · SS 0';
         document.getElementById('previewSaveLabel').textContent = unit ? `${(m.saveChance * 100).toFixed(1)}% save` : '—';
         document.getElementById('previewWeff').textContent = m.wEff.toFixed(2);
@@ -1343,7 +1654,7 @@
                 <div class="min-w-0 space-y-1.5">
                   <div class="font-bold text-sm text-white">${u.name}</div>
                   <div class="flex flex-wrap items-center gap-1.5">${formatUnitDicePills(u)}</div>
-                  <div class="text-[11px] text-imperial-muted">${u.points} pts · ${u.wounds}W · ${u.rerollsPerAim ?? 2} rerolls/aim · SS ${num(u.sharpshooter, 0)} · ${u.defDie} save</div>
+                  <div class="text-[11px] text-imperial-muted">${u.points} pts · ${u.wounds}W · ${u.rerollsPerAim ?? 2} rerolls/aim · SS ${num(u.sharpshooter, 0)} · Crit ${num(u.critical, 0)}${num(u.impact, 0) > 0 ? ` · Impact ${num(u.impact, 0)}` : ''}${num(u.armor, 0) > 0 ? ` · Armor ${num(u.armor, 0)}` : ''}${u.blast ? ' · Blast' : ''}${num(u.assault, 0) > 0 ? ` · Assault ${num(u.assault, 0)}` : ''} · R1–${num(u.maxRange, 3) >= 5 ? '5+' : num(u.maxRange, 3)} · ${u.defDie} save</div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button type="button" data-edit-unit="${u.id}" class="px-2.5 py-1 rounded-lg bg-imperial-surface hover:bg-slate-700 border border-imperial-border text-xs font-semibold text-white">Edit</button>
@@ -1400,15 +1711,15 @@
           btn.className = `cover-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition ${active ? 'bg-imperial-holo text-slate-950 border-sky-300' : 'bg-imperial-surface text-imperial-muted border-imperial-border hover:text-white'}`;
         });
 
+        const rangeFilterVal = Math.max(0, num(ui.lbRange, 0));
+        document.querySelectorAll('.range-btn').forEach((btn) => {
+          const val = Number(btn.dataset.rangeFilter);
+          const active = val === rangeFilterVal;
+          btn.className = `range-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition ${active ? 'bg-emerald-500 text-slate-950 border-emerald-300' : 'bg-imperial-surface text-imperial-muted border-imperial-border hover:text-white'}`;
+        });
 
         document.getElementById('offCoverStatusBadge')?.classList.toggle('hidden', coverVal <= 0);
         document.getElementById('defCoverStatusBadge')?.classList.toggle('hidden', coverVal <= 0);
-
-        document.querySelectorAll('.aim-btn').forEach((btn) => {
-          const val = Number(btn.dataset.aim);
-          const active = val === ui.lbAims;
-          btn.className = `aim-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition ${active ? 'bg-imperial-amber text-slate-950 border-amber-300' : 'bg-imperial-surface text-imperial-muted border-imperial-border hover:text-white'}`;
-        });
 
         const allTags = Array.from(new Set(state.composedProfiles.flatMap((p) => p.tags || [])));
         const tagBar = document.getElementById('lbTagFilterBar');
@@ -1421,7 +1732,14 @@
 
         document.getElementById('offIndexPopover')?.classList.toggle('hidden', !ui.offInfoOpen);
 
-        const profiles = state.composedProfiles.filter((p) => ui.lbTag === 'ALL' || (p.tags || []).includes(ui.lbTag));
+        const profiles = state.composedProfiles.filter((p) => {
+          if (ui.lbTag !== 'ALL' && !(p.tags || []).includes(ui.lbTag)) return false;
+          if (rangeFilterVal > 0) {
+            const pm = computeComposedMetrics(p, 0, 0);
+            if (pm.maxRange < rangeFilterVal) return false;
+          }
+          return true;
+        });
 
         if (!profiles.length) {
           const emptyCard = '<div class="p-6 rounded-xl bg-imperial-card/60 border border-imperial-border text-center text-xs text-imperial-muted">No profiles in these results yet. Add units and save composed profiles in Calculator &amp; Builder.</div>';
@@ -1434,8 +1752,8 @@
           .map((p) => {
             const override = ui.rowAimOverrides[p.id];
             const effectiveAims = override !== undefined && override !== 'auto' ? Number(override) : ui.lbAims;
-            const m = computeComposedMetrics(p, effectiveAims, coverVal);
-            const m0 = computeComposedMetrics(p, 0, coverVal);
+            const m = computeComposedMetrics(p, effectiveAims, coverVal, rangeFilterVal);
+            const m0 = computeComposedMetrics(p, 0, coverVal, rangeFilterVal);
             const scoreNow = coverVal > 0 ? m.coverAdjOffIdx : m.offIdx;
             const score0 = coverVal > 0 ? m0.coverAdjOffIdx : m0.offIdx;
             const gainPct = score0 > 0 ? ((scoreNow - score0) / score0) * 100 : 0;
@@ -1451,8 +1769,8 @@
           const gainLabel = `${row.gainPct >= 0 ? '+' : ''}${row.gainPct.toFixed(0)}% vs 0A`;
           const hcDisplay = coverVal > 0 ? row.m.coverAdjHC.toFixed(2) : row.m.hc.toFixed(2);
           const coverNote = coverVal > 0
-            ? ` · Cover ${coverVal}→${row.m.effectiveCover} (SS ${row.m.sharpshooter})`
-            : (row.m.sharpshooter > 0 ? ` · SS ${row.m.sharpshooter}` : '');
+            ? (row.m.blast ? ` · Cover ${coverVal}→0 (Blast)` : ` · Cover ${coverVal}→${row.m.effectiveCover} (SS ${row.m.sharpshooter})`)
+            : (row.m.blast ? ' · Blast' : (row.m.sharpshooter > 0 ? ` · SS ${row.m.sharpshooter}` : ''));
           const isModOpen = !!ui.expandedModifierRows[row.p.id];
           const modSummary = row.override === 'auto' ? `Auto (${ui.lbAims}A)` : `${row.override}A`;
           const modDropdown = `
@@ -1498,7 +1816,10 @@
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${gainTone}">${gainLabel}</span>
                 </div>
                 <div class="text-[11px] text-imperial-muted font-mono">
-                  ${row.m.points} pts · ${row.m.diceLabel} · ${row.effectiveAims}A · Rerolls ${row.m.rerollsUsed.toFixed(1)}/${row.m.rerollBudget} · ${row.m.remainingNonHits.toFixed(1)} non-hits left${coverNote}
+                  ${row.m.points} pts · ${row.m.diceLabel}${rangeFilterVal > 0 ? ` (@R${rangeFilterVal >= 4 ? '4+' : rangeFilterVal})` : ` · R1–${row.m.maxRange >= 5 ? '5+' : row.m.maxRange}`}${row.m.critical > 0 ? ` · Crit ${row.m.critical}` : ''}${row.m.impact > 0 ? ` · Impact ${row.m.impact}` : ''}${row.m.assault > 0 ? ` · Assault ${row.m.assault}${row.m.assaultActive ? ` (+${row.m.upgradedDice}↑)` : ''}` : ''} · ${row.effectiveAims}A · Rerolls ${row.m.rerollsUsed.toFixed(1)}/${row.m.rerollBudget} · ${row.m.remainingNonHits.toFixed(1)} non-hits left${coverNote}
+                </div>
+                <div class="text-[11px] font-mono text-amber-200/90">
+                  Nat Crits: <span class="font-bold text-white">${row.m.natCrits.toFixed(2)}</span> · Crit X: <span class="font-bold text-amber-300">${row.m.critX.toFixed(2)}</span> · Hits${coverVal > 0 ? ' (post-cover)' : ''}: <span class="font-bold text-rose-200">${(coverVal > 0 ? row.m.coverAdjHits : row.m.rawHits).toFixed(2)}</span>
                 </div>
                 ${modDropdown}
               </div>
@@ -1520,11 +1841,10 @@
         document.getElementById('lbDefensiveList').innerHTML = defRows.map((row, i) => {
           const wEffDisplay = coverVal > 0 ? row.m.coverAdjWEff.toFixed(2) : row.m.wEff.toFixed(2);
           const coverNote = coverVal > 0
-            ? ` · Cover ${coverVal}→${row.m.effectiveCover} (SS ${row.m.sharpshooter})`
-            : (row.m.sharpshooter > 0 ? ` · SS ${row.m.sharpshooter}` : '');
+            ? (row.m.blast ? ` · Cover ${coverVal}→0 (Blast)` : ` · Cover ${coverVal}→${row.m.effectiveCover} (SS ${row.m.sharpshooter})`)
+            : (row.m.blast ? ' · Blast' : (row.m.sharpshooter > 0 ? ` · SS ${row.m.sharpshooter}` : ''));
 
           const isDefModOpen = !!ui.expandedModifierRows[row.p.id];
-          const defModSummary = (ui.rowAimOverrides[row.p.id] ?? 'auto') === 'auto' ? `Auto (${ui.lbAims}A)` : `${ui.rowAimOverrides[row.p.id]}A`;
           const defModDropdown = `
             <div class="pt-1 flex items-center gap-1.5 flex-wrap">
               <button type="button" data-toggle-modifiers="${row.p.id}" aria-expanded="${isDefModOpen}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-imperial-surface hover:bg-slate-800 border border-imperial-border text-[11px] font-bold text-imperial-holo transition">
@@ -1538,7 +1858,6 @@
                 <span>Remove</span>
               </button>
               <div class="${isDefModOpen ? 'mt-2' : 'hidden'} p-2.5 rounded-xl bg-imperial-surface/95 border border-imperial-border/90 space-y-2">
-
                 <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-imperial-border/60 text-[10px] font-mono text-slate-500">
                   <div class="px-2 py-1 rounded bg-imperial-card/40 border border-dashed border-slate-700">Pierce · Soon</div>
                   <div class="px-2 py-1 rounded bg-imperial-card/40 border border-dashed border-slate-700">Danger Sense · Soon</div>
@@ -1555,7 +1874,7 @@
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-500/15 border border-sky-400/35 text-sky-200">${coverVal > 0 ? 'Adj W_eff' : 'W_eff'}: ${wEffDisplay}</span>
                 </div>
                 <div class="text-[11px] text-imperial-muted font-mono">
-                  ${row.m.points} pts · ${row.m.wounds}W · ${(row.m.saveChance * 100).toFixed(1)}% save${coverNote}
+                  ${row.m.points} pts · ${row.m.wounds}W${row.m.armor > 0 ? ` · Armor ${row.m.armor}` : ''} · ${(row.m.saveChance * 100).toFixed(1)}% save${coverNote}
                 </div>
                 ${defModDropdown}
               </div>
@@ -1568,14 +1887,23 @@
       }
 
       function computeVersusMatchup(atk, def) {
-        const red = Math.max(0, num(atk.red, 0));
-        const black = Math.max(0, num(atk.black, 0));
-        const white = Math.max(0, num(atk.white, 0));
+        let red = Math.max(0, num(atk.red, 0));
+        let black = Math.max(0, num(atk.black, 0));
+        let white = Math.max(0, num(atk.white, 0));
         const aims = Math.max(0, num(atk.aims, 0));
         const rerollsPerAim = Math.max(0, num(atk.rerollsPerAim, 2));
         const atkSurge = atk.atkSurge || 'none';
         const sharpshooter = Math.max(0, num(atk.sharpshooter, 0));
+        const critical = Math.max(0, num(atk.critical, 0));
+        const impact = Math.max(0, num(atk.impact, 0));
         const pierce = Math.max(0, num(atk.pierce, 0));
+
+        const assaultX = Math.max(0, num(atk.assault, 0));
+        const withinRange1 = !!atk.withinRange1;
+        const upgradedVs = withinRange1 && assaultX > 0 ? upgradeAttackDicePool(red, black, white, assaultX) : { red, black, white };
+        red = upgradedVs.red;
+        black = upgradedVs.black;
+        white = upgradedVs.white;
 
         const pools = [
           { count: red, cfg: DICE.atk.red },
@@ -1584,20 +1912,24 @@
         ];
         const totalDice = red + black + white;
         const baseSucc = (cfg) => cfg.hit + cfg.crit + (atkSurge === 'surge' || atkSurge === 'crit' ? cfg.surge : 0);
-
         const critPerDie = (cfg) => cfg.crit + (atkSurge === 'crit' ? cfg.surge : 0);
+
         let baseHC = 0;
         let baseCrits = 0;
+        let baseSurges = 0;
         const poolState = pools.map((p) => {
           const pSucc = Math.min(1, baseSucc(p.cfg));
           const pCrit = Math.min(pSucc, critPerDie(p.cfg));
+          const pSurge = p.cfg.surge;
           baseHC += p.count * pSucc;
           baseCrits += p.count * pCrit;
-          return { pSucc, pCrit, misses: p.count * (1 - pSucc) };
+          baseSurges += p.count * pSurge;
+          return { pSucc, pCrit, pSurge, misses: p.count * (1 - pSucc) };
         });
 
         let bonusHC = 0;
         let bonusCrits = 0;
+        let bonusSurges = 0;
         for (let a = 0; a < aims; a++) {
           let left = rerollsPerAim;
           for (const p of poolState) {
@@ -1606,30 +1938,47 @@
             const gained = used * p.pSucc;
             bonusHC += gained;
             bonusCrits += used * p.pCrit;
-            p.misses = Math.max(0, p.misses - gained);
+            bonusSurges += used * p.pSurge;
+            p.misses = Math.max(0, p.misses - used + (used * (1 - p.pSucc)));
             left -= used;
           }
         }
-        const rawHC = Math.min(totalDice, baseHC + bonusHC);
-        const expectedCrits = Math.min(rawHC, baseCrits + bonusCrits);
+        const totalSurges = baseSurges + bonusSurges;
+        const critConversions = atkSurge === 'crit' ? 0 : Math.min(critical, totalSurges);
+        const extraHCFromCrit = atkSurge === 'none' ? critConversions : 0;
+        const rawHC = Math.min(totalDice, baseHC + bonusHC + extraHCFromCrit);
+        const baseExpectedCrits = Math.min(rawHC, baseCrits + bonusCrits + critConversions);
 
+        const blast = !!atk.blast;
         const cover = Math.max(0, num(def.cover, 0));
-        const effCover = Math.max(0, cover - sharpshooter);
+        const effCover = blast ? 0 : Math.max(0, cover - sharpshooter);
         const coverFactor = Math.max(0.25, 1 - 0.15 * effCover);
-        const hitsOnly = Math.max(0, rawHC - expectedCrits);
-        const afterCover = expectedCrits + (hitsOnly * coverFactor);
+
+        const hitsBeforeCover = Math.max(0, rawHC - baseExpectedCrits);
+        const hitsAfterCover = hitsBeforeCover * coverFactor;
+        const afterCover = baseExpectedCrits + hitsAfterCover;
 
         const dodges = Math.max(0, num(def.dodges, 0));
-        const dodgedHits = Math.min(hitsOnly * coverFactor, dodges);
+        const dodgedHits = Math.min(hitsAfterCover, dodges);
+        const remainingHitsAfterDodge = Math.max(0, hitsAfterCover - dodgedHits);
+
+        // Armor X cancels up to Armor X non-critical hits before defense rolls.
+        // Impact X converts up to Impact X non-critical hits into crits (bypassing Armor & saves).
+        const defArmor = Math.max(0, num(def.armor, 0));
+        const impactConverted = Math.min(remainingHitsAfterDodge, impact);
+        const hitsAfterImpact = Math.max(0, remainingHitsAfterDodge - impactConverted);
+        const armorCanceled = Math.min(hitsAfterImpact, defArmor);
+        const remainingHitsForSaves = Math.max(0, hitsAfterImpact - armorCanceled);
+        const expectedCrits = Math.min(rawHC, baseExpectedCrits + impactConverted);
+
         const activePierce = Math.max(0, pierce - dodgedHits);
-        const remainingHits = Math.max(0, afterCover - dodgedHits);
 
         const baseDefDie = def.defDie || 'white';
         const hitTheDirt = !!def.hitTheDirt && baseDefDie === 'white';
         const defDie = hitTheDirt ? 'red' : baseDefDie;
         const defSurge = def.defSurge || 'none';
         const saveChance = getSaveChance(defDie, defSurge);
-        const coverDice = Math.round(remainingHits);
+        const coverDice = Math.round(remainingHitsForSaves);
         const lowProfile = !!def.lowProfile;
 
         let lpBlocks = 0;
@@ -1640,9 +1989,10 @@
         } else {
           rolledSaves = coverDice * saveChance;
         }
-        const totalBlocks = Math.min(remainingHits, rolledSaves + lpBlocks);
+        const totalBlocks = Math.min(remainingHitsForSaves, rolledSaves + lpBlocks);
         const effectiveBlocks = Math.max(0, totalBlocks - activePierce);
-        const woundsTaken = Math.max(0, remainingHits - effectiveBlocks);
+        const unsavedHits = Math.max(0, remainingHitsForSaves - effectiveBlocks);
+        const woundsTaken = expectedCrits + unsavedHits;
 
         const defWounds = Math.max(1, num(def.wounds, 1));
         const defPoints = Math.max(1, num(def.points, 1));
@@ -1650,7 +2000,7 @@
         const dmgPer100 = (woundsTaken / defPoints) * 100;
 
         return {
-          rawHC, expectedCrits, afterCover, dodgedHits, coverDice, lpBlocks, defDie, hitTheDirt,
+          rawHC, expectedCrits, armorCanceled, impactConverted, afterCover, dodgedHits, coverDice, lpBlocks, defDie, hitTheDirt,
           saves: effectiveBlocks, woundsTaken, attacksToKill, dmgPer100,
         };
       }
@@ -1679,7 +2029,12 @@
           atkSurge: document.getElementById('vsAtkSurge')?.value || 'none',
           sharpshooter: num(document.getElementById('vsAtkSharpshooter')?.value, 0),
           pierce: num(document.getElementById('vsAtkPierce')?.value, 0),
+          critical: num(document.getElementById('vsAtkCritical')?.value, 0),
+          impact: num(document.getElementById('vsAtkImpact')?.value, 0),
           rerollsPerAim: num(document.getElementById('vsAtkRerollsPerAim')?.value, 2),
+          assault: num(document.getElementById('vsAtkAssault')?.value, 0),
+          withinRange1: !!document.getElementById('vsAtkRange1')?.checked,
+          blast: !!document.getElementById('vsAtkBlast')?.checked,
         };
         const def = {
           points: num(document.getElementById('vsDefPoints')?.value, 60),
@@ -1688,6 +2043,7 @@
           defDie: document.getElementById('vsDefDie')?.value || 'white',
           defSurge: document.getElementById('vsDefSurge')?.value || 'none',
           cover: num(document.getElementById('vsDefCover')?.value, 0),
+          armor: num(document.getElementById('vsDefArmor')?.value, 0),
           lowProfile: !!document.getElementById('vsDefLowProfile')?.checked,
           hitTheDirt: !!document.getElementById('vsDefHitTheDirt')?.checked,
         };
@@ -1696,6 +2052,8 @@
         document.getElementById('vsOutAtkToKill').textContent = Number.isFinite(res.attacksToKill) ? res.attacksToKill.toFixed(2) : '∞';
         document.getElementById('vsOutRawHC').textContent = res.rawHC.toFixed(2);
         document.getElementById('vsOutCrits').textContent = res.expectedCrits.toFixed(2);
+        document.getElementById('vsOutArmorCancel').textContent = res.armorCanceled.toFixed(2);
+        document.getElementById('vsOutImpactCrit').textContent = res.impactConverted.toFixed(2);
         document.getElementById('vsOutAfterCover').textContent = res.afterCover.toFixed(2);
         document.getElementById('vsOutDodged').textContent = res.dodgedHits.toFixed(2);
         document.getElementById('vsOutCoverDice').textContent = String(res.coverDice);
@@ -1765,6 +2123,12 @@
           document.getElementById('editEntityWhite').value = u.white;
           document.getElementById('editEntityRerollsPerAim').value = u.rerollsPerAim ?? 2;
           document.getElementById('editEntitySharpshooter').value = num(u.sharpshooter, 0);
+          document.getElementById('editEntityCritical').value = num(u.critical, 0);
+          document.getElementById('editEntityImpact').value = num(u.impact, 0);
+          document.getElementById('editEntityArmor').value = num(u.armor, 0);
+          document.getElementById('editEntityAssault').value = num(u.assault, 0);
+          document.getElementById('editUnitBlast').checked = !!u.blast;
+          document.getElementById('editEntityRange').value = String(num(u.maxRange, 3));
           defDieSel.value = u.defDie || 'white';
           defSurgeSel.value = u.defSurge || 'none';
           atkSurgeSel.value = u.atkSurge || 'none';
@@ -1798,6 +2162,14 @@
           document.getElementById('editEntityBlack').value = lo.black;
           document.getElementById('editEntityWhite').value = lo.white;
           document.getElementById('editLoadoutSharpshooterDelta').value = num(lo.sharpshooter, 0);
+          document.getElementById('editLoadoutCriticalDelta').value = num(lo.critical, 0);
+          document.getElementById('editLoadoutImpactDelta').value = num(lo.impact, 0);
+          document.getElementById('editLoadoutArmorDelta').value = num(lo.armor, 0);
+          document.getElementById('editLoadoutAssaultDelta').value = num(lo.assault, 0);
+          document.getElementById('editEntityBlast').checked = !!lo.blast;
+          document.getElementById('editLoadoutRangeMin').value = String(num(lo.minRange, 0));
+          document.getElementById('editLoadoutRange').value = String(num(lo.maxRange, 0));
+          document.getElementById('editLoadoutAtkSurgeOverride').value = lo.atkSurgeOverride || (lo.inheritAtkSurge === false ? (lo.atkSurge || 'none') : 'inherit');
           const isOverride = lo.inheritDefense === false;
           const toggle = document.getElementById('editLoadoutOverrideToggle');
           toggle.checked = isOverride;
@@ -1844,6 +2216,12 @@
             u.white = Math.max(0, num(document.getElementById('editEntityWhite').value, 0));
             u.rerollsPerAim = Math.max(0, num(document.getElementById('editEntityRerollsPerAim').value, 2));
             u.sharpshooter = Math.max(0, num(document.getElementById('editEntitySharpshooter').value, 0));
+            u.critical = Math.max(0, num(document.getElementById('editEntityCritical').value, 0));
+            u.impact = Math.max(0, num(document.getElementById('editEntityImpact').value, 0));
+            u.armor = Math.max(0, num(document.getElementById('editEntityArmor').value, 0));
+            u.assault = Math.max(0, num(document.getElementById('editEntityAssault').value, 0));
+            u.blast = !!document.getElementById('editUnitBlast')?.checked;
+            u.maxRange = Math.max(1, num(document.getElementById('editEntityRange').value, 3));
             u.defDie = document.getElementById('editEntityDefDie').value;
             u.defSurge = document.getElementById('editEntityDefSurge').value;
             u.atkSurge = document.getElementById('editEntityAtkSurge').value;
@@ -1861,9 +2239,18 @@
             lo.black = num(document.getElementById('editEntityBlack').value, 0);
             lo.white = num(document.getElementById('editEntityWhite').value, 0);
             lo.sharpshooter = num(document.getElementById('editLoadoutSharpshooterDelta').value, 0);
+            lo.critical = num(document.getElementById('editLoadoutCriticalDelta').value, 0);
+            lo.impact = num(document.getElementById('editLoadoutImpactDelta').value, 0);
+            lo.armor = num(document.getElementById('editLoadoutArmorDelta').value, 0);
+            lo.assault = num(document.getElementById('editLoadoutAssaultDelta').value, 0);
+            lo.blast = !!document.getElementById('editEntityBlast')?.checked;
+            lo.minRange = Math.max(0, num(document.getElementById('editLoadoutRangeMin').value, 0));
+            lo.maxRange = Math.max(0, num(document.getElementById('editLoadoutRange').value, 0));
+            const surgeOv = document.getElementById('editLoadoutAtkSurgeOverride')?.value || 'inherit';
+            lo.atkSurgeOverride = surgeOv;
             const isOverride = document.getElementById('editLoadoutOverrideToggle').checked;
             lo.inheritDefense = !isOverride;
-            lo.inheritAtkSurge = !isOverride;
+            lo.inheritAtkSurge = !(isOverride || surgeOv !== 'inherit');
             lo.defDie = document.getElementById('editEntityDefDie').value;
             lo.defSurge = document.getElementById('editEntityDefSurge').value;
             lo.atkSurge = document.getElementById('editEntityAtkSurge').value;
@@ -1877,6 +2264,71 @@
         renderBuilderControls();
         renderLeaderboards();
         showToast('Updated & recalculated linked profiles');
+      }
+
+      function exportUnitsDataset() {
+        const payload = {
+          app: 'legion-datapad',
+          version: '3.8',
+          exportedAt: new Date().toISOString(),
+          baseUnits: state.baseUnits,
+          loadouts: state.loadouts,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'legion-datapad-units-loadouts.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${state.baseUnits.length} unit(s) & ${state.loadouts.length} loadout(s)`);
+      }
+
+      function importUnitsDatasetFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          let data;
+          try {
+            data = JSON.parse(String(reader.result || ''));
+          } catch (_e) {
+            return showToast('Invalid JSON file', true);
+          }
+          if (!data || typeof data !== 'object' || (!Array.isArray(data.baseUnits) && !Array.isArray(data.loadouts))) {
+            return showToast('JSON must contain baseUnits and/or loadouts arrays', true);
+          }
+          let unitsAdded = 0;
+          let loadoutsAdded = 0;
+          if (Array.isArray(data.baseUnits)) {
+            for (const u of data.baseUnits) {
+              if (!u || typeof u !== 'object' || !u.name) continue;
+              const entry = { ...u, id: u.id || uid('unit') };
+              const idx = state.baseUnits.findIndex((x) => x.id === entry.id);
+              if (idx >= 0) state.baseUnits[idx] = entry;
+              else state.baseUnits.push(entry);
+              unitsAdded++;
+            }
+          }
+          if (Array.isArray(data.loadouts)) {
+            for (const lo of data.loadouts) {
+              if (!lo || typeof lo !== 'object' || !lo.name) continue;
+              const entry = { ...lo, id: lo.id || uid('lo') };
+              const idx = state.loadouts.findIndex((x) => x.id === entry.id);
+              if (idx >= 0) state.loadouts[idx] = entry;
+              else state.loadouts.push(entry);
+              loadoutsAdded++;
+            }
+          }
+          if (!ui.selectedBaseUnitId && state.baseUnits.length) {
+            ui.selectedBaseUnitId = state.baseUnits[0].id;
+          }
+          saveState();
+          renderUnitsSection();
+          renderBuilderControls();
+          renderProfilesTable();
+          renderLeaderboards();
+          showToast(`Imported ${unitsAdded} unit(s) & ${loadoutsAdded} loadout(s)`);
+        };
+        reader.readAsText(file);
       }
 
       function exportCsv() {
@@ -1927,7 +2379,6 @@
         reader.readAsText(file);
       }
 
-      // Single document-level event delegation
       document.addEventListener('click', (e) => {
         const target = e.target;
         if (!(target instanceof Element)) return;
@@ -1958,6 +2409,9 @@
 
         const coverBtn = target.closest('[data-cover]');
         if (coverBtn) { ui.lbCover = Number(coverBtn.dataset.cover) || 0; return renderLeaderboards(); }
+
+        const rangeBtn = target.closest('[data-range-filter]');
+        if (rangeBtn) { ui.lbRange = Number(rangeBtn.dataset.rangeFilter) || 0; return renderLeaderboards(); }
 
         const rowAimBtn = target.closest('[data-row-aim-profile]');
         if (rowAimBtn) {
@@ -2066,6 +2520,8 @@
         if (action === 'save-edit') return saveEditModal();
         if (action === 'export-csv') return exportCsv();
         if (action === 'import-csv') return document.getElementById('importCsvInput')?.click();
+        if (action === 'export-dataset') return exportUnitsDataset();
+        if (action === 'import-dataset') return document.getElementById('importDatasetInput')?.click();
         if (action === 'open-reset') {
           const summary = document.getElementById('resetCountsSummary');
           if (summary) {
@@ -2121,6 +2577,12 @@
             wounds: Math.max(1, num(document.getElementById('newUnitWounds').value, 3)),
             rerollsPerAim: Math.max(0, num(document.getElementById('newUnitRerolls').value, 2)),
             sharpshooter: Math.max(0, num(document.getElementById('newUnitSharpshooter').value, 0)),
+            critical: Math.max(0, num(document.getElementById('newUnitCritical').value, 0)),
+            impact: Math.max(0, num(document.getElementById('newUnitImpact').value, 0)),
+            armor: Math.max(0, num(document.getElementById('newUnitArmor').value, 0)),
+            assault: Math.max(0, num(document.getElementById('newUnitAssault').value, 0)),
+            blast: !!document.getElementById('newUnitBlast')?.checked,
+            maxRange: Math.max(1, num(document.getElementById('newUnitRange').value, 3)),
             red: Math.max(0, num(document.getElementById('newUnitRed').value, 0)),
             black: Math.max(0, num(document.getElementById('newUnitBlack').value, 0)),
             white: Math.max(0, num(document.getElementById('newUnitWhite').value, 0)),
@@ -2134,6 +2596,8 @@
           saveState();
           document.getElementById('newUnitName').value = '';
           document.getElementById('newUnitSharpshooter').value = '0';
+          document.getElementById('newUnitImpact').value = '0';
+          document.getElementById('newUnitArmor').value = '0';
           document.getElementById('newUnitRed').value = '0';
           document.getElementById('newUnitBlack').value = '0';
           document.getElementById('newUnitWhite').value = '0';
@@ -2153,11 +2617,19 @@
             points: num(document.getElementById('newLoadoutPoints').value, 0),
             wounds: num(document.getElementById('newLoadoutWounds').value, 0),
             sharpshooter: num(document.getElementById('newLoadoutSharpshooter').value, 0),
+            critical: num(document.getElementById('newLoadoutCritical').value, 0),
+            impact: num(document.getElementById('newLoadoutImpact').value, 0),
+            armor: num(document.getElementById('newLoadoutArmor').value, 0),
+            assault: num(document.getElementById('newLoadoutAssault').value, 0),
+            blast: !!document.getElementById('newLoadoutBlast')?.checked,
+            minRange: Math.max(0, num(document.getElementById('newLoadoutRangeMin').value, 0)),
+            maxRange: Math.max(0, num(document.getElementById('newLoadoutRange').value, 0)),
+            atkSurgeOverride: document.getElementById('newLoadoutAtkSurgeOverride')?.value || 'inherit',
             red: num(document.getElementById('newLoadoutRed').value, 0),
             black: num(document.getElementById('newLoadoutBlack').value, 0),
             white: num(document.getElementById('newLoadoutWhite').value, 0),
             inheritDefense: !isOverride,
-            inheritAtkSurge: !isOverride,
+            inheritAtkSurge: !(isOverride || (document.getElementById('newLoadoutAtkSurgeOverride')?.value || 'inherit') !== 'inherit'),
             defDie: document.getElementById('newLoadoutDefDie').value,
             defSurge: document.getElementById('newLoadoutDefSurge').value,
             atkSurge: document.getElementById('newLoadoutAtkSurge').value,
@@ -2168,6 +2640,8 @@
           saveState();
           document.getElementById('newLoadoutName').value = '';
           document.getElementById('newLoadoutSharpshooter').value = '0';
+          document.getElementById('newLoadoutImpact').value = '0';
+          document.getElementById('newLoadoutArmor').value = '0';
           document.getElementById('newLoadoutRed').value = '0';
           document.getElementById('newLoadoutBlack').value = '0';
           document.getElementById('newLoadoutWhite').value = '0';
@@ -2240,18 +2714,34 @@
           const u = p && state.baseUnits.find((x) => x.id === p.baseUnitId);
           if (u) {
             const linked = (p.loadoutIds || []).map((id) => state.loadouts.find((l) => l.id === id)).filter(Boolean);
-            let r = num(u.red, 0), b = num(u.black, 0), w = num(u.white, 0), ss = num(u.sharpshooter, 0), surge = u.atkSurge || 'none';
+            let r = num(u.red, 0), b = num(u.black, 0), w = num(u.white, 0), ss = num(u.sharpshooter, 0), crit = num(u.critical, 0), imp = num(u.impact, 0), asslt = num(u.assault, 0), surge = u.atkSurge || 'none';
+            const vsR1 = !!document.getElementById('vsAtkRange1')?.checked;
             for (const lo of linked) {
-              r = Math.max(0, r + num(lo.red, 0));
-              b = Math.max(0, b + num(lo.black, 0));
-              w = Math.max(0, w + num(lo.white, 0));
+              const loMin = Math.max(0, num(lo.minRange, 0));
+              const loMax = num(lo.maxRange, 0);
+              const inRange = (!vsR1 && loMin <= 1) || (vsR1 && (loMax === 0 || loMax >= 1));
+              if (inRange) {
+                r += num(lo.red, 0);
+                b += num(lo.black, 0);
+                w += num(lo.white, 0);
+                if (lo.atkSurgeOverride && lo.atkSurgeOverride !== 'inherit') surge = lo.atkSurgeOverride;
+              }
               ss = Math.max(0, ss + num(lo.sharpshooter, 0));
-              if (lo.inheritAtkSurge === false) surge = lo.atkSurge || surge;
+              crit = Math.max(0, crit + num(lo.critical, 0));
+              imp = Math.max(0, imp + num(lo.impact, 0));
+              asslt = Math.max(0, asslt + num(lo.assault, 0));
+              if (lo.inheritAtkSurge === false && !(lo.atkSurgeOverride && lo.atkSurgeOverride !== 'inherit')) surge = lo.atkSurge || surge;
             }
+            r = Math.max(0, r); b = Math.max(0, b); w = Math.max(0, w);
+            const blastEl = document.getElementById('vsAtkBlast');
+            if (blastEl) blastEl.checked = !!u.blast || linked.some((lo) => !!lo.blast);
             document.getElementById('vsAtkRed').value = String(r);
             document.getElementById('vsAtkBlack').value = String(b);
             document.getElementById('vsAtkWhite').value = String(w);
             document.getElementById('vsAtkSharpshooter').value = String(ss);
+            document.getElementById('vsAtkCritical').value = String(crit);
+            document.getElementById('vsAtkImpact').value = String(imp);
+            document.getElementById('vsAtkAssault').value = String(asslt);
             document.getElementById('vsAtkSurge').value = surge;
             document.getElementById('vsAtkRerollsPerAim').value = String(num(u.rerollsPerAim, 2));
           }
@@ -2262,14 +2752,16 @@
           const u = p && state.baseUnits.find((x) => x.id === p.baseUnitId);
           if (u) {
             const linked = (p.loadoutIds || []).map((id) => state.loadouts.find((l) => l.id === id)).filter(Boolean);
-            let pts = num(u.points, 60), wounds = num(u.wounds, 6), defDie = u.defDie || 'white', defSurge = u.defSurge || 'none';
+            let pts = num(u.points, 60), wounds = num(u.wounds, 6), arm = num(u.armor, 0), defDie = u.defDie || 'white', defSurge = u.defSurge || 'none';
             for (const lo of linked) {
               pts += num(lo.points, 0);
               wounds = Math.max(1, wounds + num(lo.wounds, 0));
+              arm = Math.max(0, arm + num(lo.armor, 0));
               if (lo.inheritDefense === false) { defDie = lo.defDie || defDie; defSurge = lo.defSurge || defSurge; }
             }
             document.getElementById('vsDefPoints').value = String(Math.max(1, pts));
             document.getElementById('vsDefWounds').value = String(wounds);
+            document.getElementById('vsDefArmor').value = String(arm);
             document.getElementById('vsDefDie').value = defDie;
             document.getElementById('vsDefSurge').value = defSurge;
           }
@@ -2280,6 +2772,10 @@
         }
         if (target.id === 'importCsvInput' && target.files && target.files[0]) {
           importCsvFile(target.files[0]);
+          target.value = '';
+        }
+        if (target.id === 'importDatasetInput' && target.files && target.files[0]) {
+          importUnitsDatasetFile(target.files[0]);
           target.value = '';
         }
       });
